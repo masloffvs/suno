@@ -1,4 +1,10 @@
-import { useState, type HTMLAttributes, type Key, type ReactNode } from "react";
+import {
+  useEffect,
+  useState,
+  type HTMLAttributes,
+  type Key,
+  type ReactNode,
+} from "react";
 import { TableVirtuoso, type TableComponents } from "react-virtuoso";
 import { useLocale } from "../i18n";
 
@@ -86,6 +92,17 @@ export function VirtualTable<T>({
   const [atTop, setAtTop] = useState(true);
   const [atBottom, setAtBottom] = useState(false);
   const { system } = useLocale();
+  // A sideways scrollbar takes its room from the rows, so it is added back.
+  const [scroller, setScroller] = useState<HTMLElement | null>(null);
+  const [bar, setBar] = useState(0);
+  useEffect(() => {
+    if (!scroller) return;
+    const observer = new ResizeObserver(() =>
+      setBar(scroller.offsetHeight - scroller.clientHeight),
+    );
+    observer.observe(scroller);
+    return () => observer.disconnect();
+  }, [scroller]);
   return (
     <TableVirtuoso<T, Context<T>>
       {...props}
@@ -93,6 +110,8 @@ export function VirtualTable<T>({
       data-at-top={atTop}
       data-at-bottom={atBottom}
       data-empty={items.length ? undefined : true}
+      data-short={items.length === 1 || undefined}
+      scrollerRef={(element) => setScroller(element as HTMLElement | null)}
       atTopStateChange={setAtTop}
       atBottomStateChange={setAtBottom}
       data={items as T[]}
@@ -118,7 +137,7 @@ export function VirtualTable<T>({
       totalListHeightChanged={setHeight}
       increaseViewportBy={200}
       style={{
-        height: `min(${items.length ? height : 100}px, ${maxHeight})`,
+        height: `min(${(items.length ? height : 100) + bar}px, ${maxHeight})`,
         ["--table-min" as string]: minWidth + "px",
       }}
     />

@@ -34,6 +34,11 @@
 .suno-vtable[data-empty] :is(th::after, td::before) {
   opacity: 0;
 }
+/* Under a single row they reach past the table and would make it scroll. */
+.suno-vtable[data-short] thead th::after,
+.suno-vtable[data-short] tfoot td::before {
+  display: none;
+}
 
 /* A row with its menu open stays marked, so the menu's target is clear. */
 .suno-vtable tbody tr:has(:popover-open) {
