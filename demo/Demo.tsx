@@ -33,6 +33,7 @@ import {
   LayoutGrid,
   LayoutDashboard,
   ListChecks,
+  Settings,
   Blend,
   Droplet,
   SlidersHorizontal,
@@ -51,6 +52,7 @@ import { CampaignStructure } from "./CampaignStructure";
 import { FeedbackPage } from "./FeedbackPage";
 import { WidgetsDemo } from "./WidgetsDemo";
 import { ListsDemo } from "./ListsDemo";
+import { SettingsDemo } from "./SettingsDemo";
 import { Mark } from "./Mark";
 
 const NodePage = lazy(() => import("./NodePage"));
@@ -103,6 +105,11 @@ const pages = [
     icon: <ListChecks size={15} />,
   },
   {
+    id: "settings",
+    group: "tools",
+    icon: <Settings size={15} />,
+  },
+  {
     id: "shader",
     group: "tools",
     icon: <Blend size={15} />,
@@ -150,7 +157,8 @@ export function Demo() {
     page === "nodes" ||
     page === "feedback" ||
     page === "widgets" ||
-    page === "lists";
+    page === "lists" ||
+    page === "settings";
   const current = pages.find((item) => item.id === page)!;
   const links = pages.map((item) => ({
     ...item,
@@ -313,6 +321,7 @@ export function Demo() {
                       page !== "feedback" &&
                       page !== "widgets" &&
                       page !== "lists" &&
+                      page !== "settings" &&
                       page !== "nodes" && (
                         <CampaignDialog value={form} onSave={saveCampaign} />
                       )}
@@ -332,6 +341,8 @@ export function Demo() {
                         ? t.inspector.widgets
                         : page === "lists"
                           ? t.inspector.lists
+                          : page === "settings"
+                            ? t.inspector.settings
                         : page === "shader"
                         ? t.inspector.shader
                         : page === "glass"
@@ -390,6 +401,17 @@ export function Demo() {
                         <p>
                           Главная кнопка одна. Остальные уходят в меню, когда
                           тесно, а опасные лежат там всегда.
+                        </p>
+                      </div>
+                    )}
+                    {page === "settings" && (
+                      <div className="space-y-3 px-3 text-xs text-muted">
+                        <p>
+                          Переключатели применяются сразу, введённое
+                          сохраняется кнопкой внизу.
+                        </p>
+                        <p>
+                          Необратимое лежит отдельно и переспрашивает.
                         </p>
                       </div>
                     )}
@@ -462,6 +484,7 @@ export function Demo() {
                 {page === "feedback" && <FeedbackPage rows={rows} />}
                 {page === "widgets" && <WidgetsDemo rows={rows} />}
                 {page === "lists" && <ListsDemo />}
+                {page === "settings" && <SettingsDemo />}
                 {page === "glass" && <GlassPreview />}
                 {page === "nodes" && (
                   <div className="card-surface h-[calc(100dvh-84px)] min-h-96 overflow-hidden">

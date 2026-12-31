@@ -4,6 +4,7 @@ const tones = {
   primary: "bg-accent text-forest",
   secondary: "text-ink",
   solid: "bg-forest text-white",
+  danger: "bg-danger text-panel",
 };
 
 export function Button({
