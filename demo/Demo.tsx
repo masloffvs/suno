@@ -23,6 +23,7 @@ import { defaults } from "../src/atoms/dither";
 import { CampaignMetrics } from "./CampaignMetrics";
 import {
   AppLayout,
+  DriverCredits,
   Sidebar,
   AccentPicker,
   ThemeToggle,
@@ -34,6 +35,8 @@ import {
   LayoutDashboard,
   ListChecks,
   Store,
+  Database,
+  HardDrive,
   Settings,
   Blend,
   Droplet,
@@ -55,6 +58,8 @@ import { WidgetsDemo } from "./WidgetsDemo";
 import { ListsDemo } from "./ListsDemo";
 import { SettingsDemo } from "./SettingsDemo";
 import { MarketDemo } from "./MarketDemo";
+import { SchemaDemo } from "./SchemaDemo";
+import { DriversDemo } from "./DriversDemo";
 import { Mark } from "./Mark";
 
 const NodePage = lazy(() => import("./NodePage"));
@@ -117,6 +122,16 @@ const pages = [
     icon: <Store size={15} />,
   },
   {
+    id: "drivers",
+    group: "tools",
+    icon: <HardDrive size={15} />,
+  },
+  {
+    id: "schema",
+    group: "tools",
+    icon: <Database size={15} />,
+  },
+  {
     id: "shader",
     group: "tools",
     icon: <Blend size={15} />,
@@ -166,7 +181,9 @@ export function Demo() {
     page === "widgets" ||
     page === "lists" ||
     page === "settings" ||
-    page === "market";
+    page === "market" ||
+    page === "schema" ||
+    page === "drivers";
   const current = pages.find((item) => item.id === page)!;
   const links = pages.map((item) => ({
     ...item,
@@ -331,6 +348,8 @@ export function Demo() {
                       page !== "lists" &&
                       page !== "settings" &&
                       page !== "market" &&
+                      page !== "schema" &&
+                      page !== "drivers" &&
                       page !== "nodes" && (
                         <CampaignDialog value={form} onSave={saveCampaign} />
                       )}
@@ -354,6 +373,10 @@ export function Demo() {
                             ? t.inspector.settings
                             : page === "market"
                               ? t.inspector.market
+                              : page === "schema"
+                                ? t.inspector.schema
+                                : page === "drivers"
+                                  ? t.inspector.drivers
                         : page === "shader"
                         ? t.inspector.shader
                         : page === "glass"
@@ -435,6 +458,19 @@ export function Demo() {
                         <p>Все продукты и продавцы выдуманы.</p>
                       </div>
                     )}
+                    {page === "schema" && (
+                      <div className="space-y-3 px-3 text-xs text-muted">
+                        <p>
+                          Пример в буфере, CSV или JSON, превращается в колонки
+                          с типами. Справа видно, какими будут записи.
+                        </p>
+                      </div>
+                    )}
+                    {(page === "drivers" || page === "schema") && (
+                      <div className="px-3 pt-3">
+                        <DriverCredits />
+                      </div>
+                    )}
                     <div hidden={isReport || isTool}>
                       <CampaignPreview
                         value={form}
@@ -506,6 +542,8 @@ export function Demo() {
                 {page === "lists" && <ListsDemo />}
                 {page === "settings" && <SettingsDemo />}
                 {page === "market" && <MarketDemo />}
+                {page === "schema" && <SchemaDemo />}
+                {page === "drivers" && <DriversDemo />}
                 {page === "glass" && <GlassPreview />}
                 {page === "nodes" && (
                   <div className="card-surface h-[calc(100dvh-84px)] min-h-96 overflow-hidden">
