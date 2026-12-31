@@ -15,6 +15,7 @@ const ru = defineLocale({
       traffic: "Карта кликов",
       ranking: "Рейтинг кампаний",
       feedback: "Формы и алерты",
+      widgets: "Виджеты",
       shader: "Шейдер",
       glass: "Стекло",
       nodes: "Узлы",
@@ -29,6 +30,7 @@ const ru = defineLocale({
     inspector: {
       report: "Об отчёте",
       feedback: "О примерах",
+      widgets: "О сетке",
       shader: "Настройки растра",
       glass: "Настройки стекла",
       nodes: "Управление",
@@ -56,6 +58,7 @@ const en = defineLocale({
       traffic: "Click map",
       ranking: "Campaign ranking",
       feedback: "Forms and alerts",
+      widgets: "Widgets",
       shader: "Shader",
       glass: "Glass",
       nodes: "Nodes",
@@ -70,6 +73,7 @@ const en = defineLocale({
     inspector: {
       report: "About the report",
       feedback: "About the examples",
+      widgets: "About the grid",
       shader: "Dither settings",
       glass: "Glass settings",
       nodes: "Controls",

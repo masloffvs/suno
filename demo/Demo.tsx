@@ -31,6 +31,7 @@ import {
 import { accents, useAccent } from "./useAccent";
 import {
   LayoutGrid,
+  LayoutDashboard,
   Blend,
   Droplet,
   SlidersHorizontal,
@@ -47,6 +48,7 @@ import { CampaignTable } from "./CampaignTable";
 import { BigTable } from "./BigTable";
 import { CampaignStructure } from "./CampaignStructure";
 import { FeedbackPage } from "./FeedbackPage";
+import { WidgetsDemo } from "./WidgetsDemo";
 import { Mark } from "./Mark";
 
 const NodePage = lazy(() => import("./NodePage"));
@@ -87,6 +89,11 @@ const pages = [
     id: "feedback",
     group: "tools",
     icon: <MessageSquareWarning size={15} />,
+  },
+  {
+    id: "widgets",
+    group: "tools",
+    icon: <LayoutDashboard size={15} />,
   },
   {
     id: "shader",
@@ -134,7 +141,8 @@ export function Demo() {
     page === "shader" ||
     page === "glass" ||
     page === "nodes" ||
-    page === "feedback";
+    page === "feedback" ||
+    page === "widgets";
   const current = pages.find((item) => item.id === page)!;
   const links = pages.map((item) => ({
     ...item,
@@ -295,6 +303,7 @@ export function Demo() {
                       page !== "auth" &&
                       page !== "shader" &&
                       page !== "feedback" &&
+                      page !== "widgets" &&
                       page !== "nodes" && (
                         <CampaignDialog value={form} onSave={saveCampaign} />
                       )}
@@ -310,7 +319,9 @@ export function Demo() {
                     ? t.inspector.report
                     : page === "feedback"
                       ? t.inspector.feedback
-                      : page === "shader"
+                      : page === "widgets"
+                        ? t.inspector.widgets
+                        : page === "shader"
                         ? t.inspector.shader
                         : page === "glass"
                           ? t.inspector.glass
@@ -344,6 +355,18 @@ export function Demo() {
                         <p>
                           Вкладки листаются стрелками. Столбец сортируется по
                           возрастанию, по убыванию, затем порядок сбрасывается.
+                        </p>
+                      </div>
+                    )}
+                    {page === "widgets" && (
+                      <div className="space-y-3 px-3 text-xs text-muted">
+                        <p>
+                          Тяни виджет за заголовок, а размер меняй за правый
+                          край, нижний край или уголок. Escape отменяет.
+                        </p>
+                        <p>
+                          С клавиатуры: фокус на ручке, дальше стрелки.
+                          Расстановка сохраняется в браузере.
                         </p>
                       </div>
                     )}
@@ -414,6 +437,7 @@ export function Demo() {
                 )}
                 {page === "table" && <BigTable />}
                 {page === "feedback" && <FeedbackPage rows={rows} />}
+                {page === "widgets" && <WidgetsDemo rows={rows} />}
                 {page === "glass" && <GlassPreview />}
                 {page === "nodes" && (
                   <div className="card-surface h-[calc(100dvh-84px)] min-h-96 overflow-hidden">

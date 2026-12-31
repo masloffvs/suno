@@ -4,6 +4,7 @@
 @import "./scrollbars.css";
 @import "./table.css";
 @import "./feedback.css";
+@import "./widgets.css";
 @source "./";
 @theme {
   --color-workspace: #f6f6f6;

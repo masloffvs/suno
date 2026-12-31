@@ -29,6 +29,14 @@ const system = {
     danger: "Error",
     close: "Close message",
   },
+  widgets: {
+    move: (title: string) => `Move: ${title}`,
+    resize: (title: string) => `Resize: ${title}`,
+    /** Describes both handles. */
+    help: "Drag, or use the arrow keys.",
+    position: (column: number, row: number, width: number, height: number) =>
+      `Column ${column}, row ${row}, size ${width} by ${height}`,
+  },
   accent: { label: "Accent colour" },
   menu: { busy: (label: string) => `${label}: in progress` },
   password: { show: "Show password", hide: "Hide password" },

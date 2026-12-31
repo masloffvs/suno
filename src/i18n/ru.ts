@@ -29,6 +29,13 @@ const system: SystemMessages = {
     danger: "Ошибка",
     close: "Закрыть сообщение",
   },
+  widgets: {
+    move: (title) => `Переместить: ${title}`,
+    resize: (title) => `Изменить размер: ${title}`,
+    help: "Потяните или используйте стрелки.",
+    position: (column, row, width, height) =>
+      `Колонка ${column}, строка ${row}, размер ${width} на ${height}`,
+  },
   accent: { label: "Цвет акцента" },
   menu: { busy: (label) => `${label}: выполняется` },
   password: { show: "Показать пароль", hide: "Скрыть пароль" },

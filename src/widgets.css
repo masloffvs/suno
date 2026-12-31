@@ -1,0 +1,78 @@
+@layer components {
+  .suno-widgets {
+    position: relative;
+  }
+  .suno-widgets[data-dragging] {
+    user-select: none;
+  }
+  .suno-widget,
+  .suno-widget-slot {
+    position: absolute;
+    transition-property: left, top, width, height, box-shadow;
+    transition-duration: 160ms;
+    transition-timing-function: ease;
+  }
+  /* The dragged widget follows the pointer at once. */
+  .suno-widget[data-active] {
+    z-index: 20;
+    transition-property: box-shadow;
+    box-shadow: 0 16px 40px rgb(0 0 0 / 0.22);
+  }
+  .suno-widget-slot {
+    border: 2px dashed var(--color-leaf);
+    background: color-mix(in srgb, var(--color-leaf) 12%, transparent);
+  }
+  .suno-widget-edge {
+    position: absolute;
+    touch-action: none;
+  }
+  .suno-widget-edge[data-edge="e"] {
+    top: 36px;
+    right: 0;
+    bottom: 28px;
+    width: 8px;
+    cursor: ew-resize;
+  }
+  .suno-widget-edge[data-edge="s"] {
+    right: 28px;
+    bottom: 0;
+    left: 28px;
+    height: 8px;
+    cursor: ns-resize;
+  }
+  /* Set in from the corner: the rounding of the card clips what is outside. */
+  .suno-widget-corner {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px 6px 16px 6px;
+    color: var(--color-muted);
+    cursor: nwse-resize;
+    touch-action: none;
+  }
+  .suno-widget-corner::after {
+    content: "";
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    width: 9px;
+    height: 9px;
+    border-right: 2px solid;
+    border-bottom: 2px solid;
+    border-bottom-right-radius: 5px;
+    opacity: 0.4;
+  }
+  .suno-widget:hover .suno-widget-corner::after,
+  .suno-widget[data-active] .suno-widget-corner::after,
+  .suno-widget-corner:focus-visible::after {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .suno-widget,
+    .suno-widget-slot {
+      transition: none;
+    }
+  }
+}

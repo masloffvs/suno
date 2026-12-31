@@ -37,6 +37,7 @@ export type { DitherSettings } from "./atoms/dither";
 export * from "./atoms/ThemeToggle";
 export * from "./templates/AppLayout";
 export * from "./templates/WorkspaceStack";
+export * from "./templates/WidgetLayout";
 
 export * from "./molecules/LoadingPage";
 export * from "./molecules/Modal";
