@@ -1,6 +1,8 @@
 import { area, curveMonotoneX, line } from "d3-shape";
 import { useId } from "react";
 
+import { betweenNumbers, useTween } from "../hooks/use-tween";
+
 /** Averages a long series into a few points: a card has room for the trend only. */
 function condense(values: number[], size: number) {
   if (values.length <= size) return values;
@@ -24,12 +26,23 @@ export function Sparkline({
   height?: number;
 }) {
   const fade = useId();
-  const points = condense(values, 7);
-  const min = Math.min(...points),
-    max = Math.max(...points);
+  const next = condense(values, 7);
+  const min = Math.min(...next),
+    max = Math.max(...next);
   // A floor for the range keeps a 2% wobble from looking like a cliff.
-  const span = Math.max(max - min, Math.abs(max) * 0.35);
-  const middle = (min + max) / 2;
+  const reach = next.length ? Math.max(max - min, Math.abs(max) * 0.35) : 0;
+  const centre = next.length ? (min + max) / 2 : 0;
+  // The scale is eased along with the points, so the line never leaves the box.
+  const points = useTween(
+    [...next, centre, reach],
+    [...next, centre, reach].join(),
+    (from, to) => {
+      const line = betweenNumbers()(from.slice(0, -2), to.slice(0, -2));
+      const scale = betweenNumbers()(from.slice(-2), to.slice(-2));
+      return (t) => [...line(t), ...scale(t)];
+    },
+  ).slice();
+  const [middle, span] = points.splice(-2);
   const x = (i: number) =>
     4 + (i / Math.max(1, points.length - 1)) * (width - 8);
   const y = (v: number) =>

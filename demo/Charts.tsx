@@ -9,6 +9,7 @@ import {
   Segments,
   Sparkline,
 } from "../src";
+import LiveCharts from "./LiveCharts";
 import type { Row } from "./rows";
 
 const DAY = 86_400_000;
@@ -66,6 +67,7 @@ export default function Charts({ rows }: { rows: Row[] }) {
 
   return (
     <div className="space-y-3">
+      <LiveCharts />
       <div className="max-w-72">
         <Segments
           label="Период"

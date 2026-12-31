@@ -1,11 +1,33 @@
 import { arc, pie } from "d3-shape";
 import { useState } from "react";
 import { seriesColor } from "./chart";
+import { lerp, useTween, type Between } from "../hooks/use-tween";
 import { useLocale } from "../i18n";
 
 export type DonutSlice = { label: string; value: number };
 
 const SLOTS = 6;
+
+type Part = DonutSlice & { color: string; leaving?: boolean };
+
+/** New slices open up from nothing, removed ones close. */
+const betweenParts: Between<Part[]> = (from, to) => {
+  const stay = new Set(to.map((part) => part.label));
+  const old = new Map(from.map((part) => [part.label, part.value]));
+  const moves = [
+    ...to,
+    ...from
+      .filter((part) => !stay.has(part.label))
+      .map((part) => ({ ...part, value: 0, leaving: true })),
+  ];
+  return (t) =>
+    moves
+      .filter((part) => t < 1 || !part.leaving)
+      .map((part) => ({
+        ...part,
+        value: lerp(old.get(part.label) ?? 0, part.value, t),
+      }));
+};
 
 /** Parts of one whole. Past six parts the tail is folded into one. */
 export function DonutChart({
@@ -39,10 +61,16 @@ export function DonutChart({
     folded && i === SLOTS - 1
       ? "var(--color-muted)"
       : seriesColor(i, slices.length);
-  const parts = pie<DonutSlice>()
-    .value((d) => Math.max(0, d.value))
+  const target = slices.map((slice, i) => ({
+    label: slice.label,
+    value: Math.max(0, slice.value),
+    color: color(i),
+  }));
+  const shown = useTween(target, JSON.stringify(target), betweenParts);
+  const parts = pie<Part>()
+    .value((d) => d.value)
     .sort(null)
-    .padAngle(slices.filter((d) => d.value > 0).length > 1 ? 0.03 : 0)(slices);
+    .padAngle(shown.filter((d) => d.value > 0).length > 1 ? 0.03 : 0)(shown);
   const ring = arc().innerRadius(56).cornerRadius(3);
 
   return (
@@ -55,7 +83,7 @@ export function DonutChart({
           role="img"
           aria-label={label}
         >
-          {total === 0 && (
+          {shown.every((part) => part.value === 0) && (
             <circle
               r={65}
               fill="none"
@@ -65,7 +93,7 @@ export function DonutChart({
           )}
           {parts.map((part, i) => (
             <path
-              key={slices[i].label}
+              key={shown[i].label}
               d={
                 ring({
                   innerRadius: 56,
@@ -75,7 +103,7 @@ export function DonutChart({
                   padAngle: part.padAngle,
                 }) ?? ""
               }
-              fill={color(i)}
+              fill={shown[i].color}
               opacity={active === null || active === i ? 1 : 0.35}
               onPointerEnter={() => setHovered(i)}
               onPointerLeave={() => setHovered(null)}

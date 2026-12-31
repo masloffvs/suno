@@ -1,3 +1,5 @@
+import { betweenNumbers, useTween } from "../hooks/use-tween";
+
 type Props = {
   values: number[];
   highlighted?: boolean[];
@@ -13,16 +15,19 @@ export function MiniBars({
   tone = "dark",
 }: Props) {
   const step = Math.min(10, 60 / Math.max(1, values.length));
-  const max = Math.max(1, ...values);
+  const peak = Math.max(1, ...values);
+  // Heights as shares of the tallest bar; a new bar grows from the floor.
+  const next = values.map((value) => Math.max(0, value / peak));
+  const shares = useTween(next, next.join(), betweenNumbers(0));
   return (
     <svg
       width={Math.max(0, values.length - 1) * step + BAR}
       height={height}
       aria-hidden="true"
     >
-      {values.map((value, i) => {
+      {shares.map((share, i) => {
         // The smallest value is still a round dot, not a squashed one.
-        const size = BAR + (height - BAR) * Math.max(0, value / max);
+        const size = BAR + (height - BAR) * share;
         const on = highlighted?.[i] ?? true;
         return (
           <rect

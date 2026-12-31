@@ -1,5 +1,6 @@
 import { scaleLinear } from "d3-scale";
 import { area as areaShape, curveMonotoneX, line as lineShape } from "d3-shape";
+import { useId } from "react";
 import {
   ChartLegend,
   ChartTable,
@@ -11,12 +12,43 @@ import {
   useWidth,
   type ChartSeries,
 } from "./chart";
+import {
+  useSeriesTween,
+  type Place,
+  type SeriesPoint,
+} from "../hooks/use-series-tween";
 import { useLocale } from "../i18n";
 
 const LEFT = 40,
   RIGHT = 10,
   TOP = 8,
   BOTTOM = 22;
+
+const place: Place = (i, count) => (count > 1 ? i / (count - 1) : 0.5);
+
+/**
+ * Where the dot of a series goes: on its point, or, while newer points are
+ * still arriving, where the line crosses the right edge.
+ */
+function tip(points: SeriesPoint[], s: number, active: number | null) {
+  let i =
+    active === null
+      ? points.findLastIndex((p) => Number.isFinite(p.values[s]))
+      : points.findIndex((p) => p.index === active);
+  if (active === null) while (i > 0 && points[i - 1].u > 1) i--;
+  const point = points[i];
+  if (!point || !Number.isFinite(point.values[s])) return null;
+  const { u } = point,
+    value = point.values[s];
+  const previous = points[i - 1];
+  if (u <= 1 || !previous || !Number.isFinite(previous.values[s]))
+    return { u, value };
+  const share = (1 - previous.u) / (u - previous.u);
+  return {
+    u: 1,
+    value: previous.values[s] + (value - previous.values[s]) * share,
+  };
+}
 
 export function LineChart({
   labels,
@@ -39,25 +71,31 @@ export function LineChart({
   const print = format ?? locale.number;
   const { active, setIndex, onKeyDown } = useActiveIndex(labels.length);
   const all = series.flatMap((s) => s.values).filter(Number.isFinite);
-  const y = scaleLinear()
+  const scale = scaleLinear()
     .domain([Math.min(0, ...all), Math.max(0, ...all) || 1])
     .nice(4)
     .range([height - BOTTOM, TOP]);
-  const max = y.domain()[1];
+  const max = scale.domain()[1];
+  const frame = useSeriesTween({
+    labels,
+    series,
+    domain: scale.domain(),
+    place,
+  });
+  const y = scaleLinear()
+    .domain([frame.low, frame.high])
+    .range([height - BOTTOM, TOP]);
+  // Gridlines of the new scale, each shown once the moving axis reaches it.
+  const slack = (frame.high - frame.low) / 1000;
+  const ticks = scale
+    .ticks(4)
+    .filter(
+      (tick) => tick >= frame.low - slack && tick <= frame.high + slack,
+    );
   const inner = Math.max(0, width - LEFT - RIGHT);
-  const x = (i: number) =>
-    LEFT + (labels.length > 1 ? (i / (labels.length - 1)) * inner : inner / 2);
-  const path = lineShape<number>()
-    .defined(Number.isFinite)
-    .x((_, i) => x(i))
-    .y((v) => y(v))
-    .curve(curveMonotoneX);
-  const fill = areaShape<number>()
-    .defined(Number.isFinite)
-    .x((_, i) => x(i))
-    .y0(y(0))
-    .y1((v) => y(v))
-    .curve(curveMonotoneX);
+  const across = (u: number) => LEFT + u * inner;
+  const x = (i: number) => across(place(i, labels.length));
+  const clip = useId();
   // Keep axis labels about 56px apart, whatever the number of points.
   const every = Math.max(1, Math.ceil(labels.length / Math.max(1, inner / 56)));
 
@@ -86,7 +124,14 @@ export function LineChart({
         >
           {width > 0 && (
             <>
-              {y.ticks(4).map((tick) => (
+              <clipPath id={clip}>
+                <rect
+                  x={LEFT - 1}
+                  width={inner + 2}
+                  height={height - BOTTOM + 2}
+                />
+              </clipPath>
+              {ticks.map((tick) => (
                 <g key={tick}>
                   <line
                     x1={LEFT}
@@ -106,15 +151,21 @@ export function LineChart({
                   </text>
                 </g>
               ))}
-              {labels.map(
-                (text, i) =>
-                  i % every === 0 && (
+              {frame.points.map(
+                ({ label: text, u, seq }) =>
+                  u >= 0 &&
+                  u <= 1.001 &&
+                  seq % every === 0 && (
                     <text
-                      key={i}
-                      x={x(i)}
+                      key={seq}
+                      x={across(u)}
                       y={height - 6}
                       textAnchor={
-                        i === 0 ? "start" : x(i) > width - 28 ? "end" : "middle"
+                        across(u) < LEFT + 20
+                          ? "start"
+                          : across(u) > width - 28
+                            ? "end"
+                            : "middle"
                       }
                       className="fill-muted text-[11px]"
                     >
@@ -131,40 +182,48 @@ export function LineChart({
                   className="stroke-muted"
                 />
               )}
-              {series.map((item, s) => {
-                const color = seriesColor(s, series.length);
-                const last = item.values.findLastIndex(Number.isFinite);
-                const dots = [active ?? last];
+              {frame.names.map((name, s) => {
+                const color = seriesColor(s, frame.names.length);
+                const shape = lineShape<SeriesPoint>()
+                  .defined((p) => Number.isFinite(p.values[s]))
+                  .x((p) => across(p.u))
+                  .y((p) => y(p.values[s]))
+                  .curve(curveMonotoneX);
+                const under = areaShape<SeriesPoint>()
+                  .defined((p) => Number.isFinite(p.values[s]))
+                  .x((p) => across(p.u))
+                  .y0(y(0))
+                  .y1((p) => y(p.values[s]))
+                  .curve(curveMonotoneX);
+                const dot = tip(frame.points, s, active);
                 return (
-                  <g key={item.label}>
-                    {area && (
+                  <g key={name}>
+                    <g clipPath={`url(#${clip})`}>
+                      {area && (
+                        <path
+                          d={under(frame.points) ?? ""}
+                          fill={color}
+                          opacity={0.12}
+                        />
+                      )}
                       <path
-                        d={fill(item.values) ?? ""}
-                        fill={color}
-                        opacity={0.12}
+                        d={shape(frame.points) ?? ""}
+                        fill="none"
+                        stroke={color}
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
                       />
-                    )}
-                    <path
-                      d={path(item.values) ?? ""}
-                      fill="none"
-                      stroke={color}
-                      strokeWidth={2}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    {dots.map(
-                      (i) =>
-                        Number.isFinite(item.values[i]) && (
-                          <circle
-                            key="dot"
-                            cx={x(i)}
-                            cy={y(item.values[i])}
-                            r={4}
-                            fill={color}
-                            strokeWidth={2}
-                            className="stroke-panel"
-                          />
-                        ),
+                    </g>
+                    {dot && dot.u >= 0 && dot.u <= 1 && (
+                      <circle
+                        cx={across(dot.u)}
+                        cy={y(dot.value)}
+                        r={4}
+                        fill={color}
+                        strokeWidth={2}
+                        className="stroke-panel"
+                      />
                     )}
                   </g>
                 );

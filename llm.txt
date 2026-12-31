@@ -328,6 +328,8 @@ Charts (numbers follow the locale unless you pass `format`):
 - `Sparkline`: `values, width?, height?`. `MiniBars`: `values, highlighted?, height?, tone?`. `ProgressRing`: `fraction` from 0 to 1. These three are decorative: put the number next to them.
 - `DitherImage`: `src, alt, settings?, cell?`; fills its positioned parent.
 
+Charts move to new data by themselves: just pass the new arrays. Points are matched by their labels, so keep labels stable and distinct enough (a time, a date). A window that slid scrolls, appended points come in from the edge, new columns and slices grow from zero, the scale eases with them. Nothing moves under reduced motion or past 3000 values in one chart.
+
 ```tsx
 // file: form.tsx
 import { useState } from "react";

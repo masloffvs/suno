@@ -1,4 +1,5 @@
 import { scaleLinear } from "d3-scale";
+import { useId } from "react";
 import {
   ChartLegend,
   ChartTable,
@@ -10,6 +11,7 @@ import {
   useWidth,
   type ChartSeries,
 } from "./chart";
+import { useSeriesTween, type Place } from "../hooks/use-series-tween";
 import { useLocale } from "../i18n";
 
 const LEFT = 40,
@@ -17,6 +19,8 @@ const LEFT = 40,
   TOP = 8,
   BOTTOM = 22,
   GAP = 2;
+
+const place: Place = (i, count) => (i + 0.5) / Math.max(1, count);
 
 /** A column with a rounded top and a square foot on the baseline. */
 function column(x: number, y: number, w: number, h: number, radius: number) {
@@ -56,21 +60,37 @@ export function BarChart({
         0,
         ...labels.flatMap((_, i) => series.map((_s, s) => value(s, i))),
       );
-  const y = scaleLinear()
+  const scale = scaleLinear()
     .domain([0, peak || 1])
     .nice(4)
     .range([height - BOTTOM, TOP]);
-  const max = y.domain()[1];
+  const max = scale.domain()[1];
+  const frame = useSeriesTween({
+    labels,
+    series,
+    domain: scale.domain(),
+    place,
+    rise: true,
+  });
+  const y = scaleLinear()
+    .domain([frame.low, frame.high])
+    .range([height - BOTTOM, TOP]);
+  const ticks = scale
+    .ticks(4)
+    .filter((tick) => tick <= frame.high * 1.001);
   const inner = Math.max(0, width - LEFT - RIGHT);
   const band = inner / Math.max(1, labels.length);
-  const columns = stacked ? 1 : Math.max(1, series.length);
+  const columns = stacked ? 1 : Math.max(1, frame.names.length);
+  // Columns thin out or fill out along with the points around them.
   const bar = Math.max(
     1,
-    Math.min(24, (band * 0.7 - (columns - 1) * GAP) / columns),
+    Math.min(24, (inner * frame.slot * 0.7 - (columns - 1) * GAP) / columns),
   );
   const group = columns * bar + (columns - 1) * GAP;
   const every = Math.max(1, Math.ceil(labels.length / Math.max(1, inner / 44)));
-  const center = (i: number) => LEFT + band * (i + 0.5);
+  const across = (u: number) => LEFT + u * inner;
+  const center = (i: number) => across(place(i, labels.length));
+  const clip = useId();
 
   return (
     <div>
@@ -95,6 +115,9 @@ export function BarChart({
         >
           {width > 0 && (
             <>
+              <clipPath id={clip}>
+                <rect x={LEFT} width={inner} height={height - BOTTOM} />
+              </clipPath>
               {active !== null && (
                 <rect
                   x={LEFT + band * active}
@@ -105,7 +128,7 @@ export function BarChart({
                   className="fill-current opacity-5"
                 />
               )}
-              {y.ticks(4).map((tick) => (
+              {ticks.map((tick) => (
                 <g key={tick}>
                   <line
                     x1={LEFT}
@@ -125,42 +148,48 @@ export function BarChart({
                   </text>
                 </g>
               ))}
-              {labels.map((text, i) => {
-                const start = center(i) - group / 2;
+              {frame.points.map(({ label: text, u, values, seq }, n) => {
+                const start = across(u) - group / 2;
+                const sizes = values.map(
+                  (v) => height - BOTTOM - y(Math.max(0, v || 0)),
+                );
                 let base = height - BOTTOM;
-                const top = series.findLastIndex((_s, s) => value(s, i) > 0);
+                const top = sizes.findLastIndex((size) => size > 0);
                 return (
-                  <g key={i}>
-                    {series.map((item, s) => {
-                      const size = height - BOTTOM - y(value(s, i));
-                      const foot = stacked ? base : height - BOTTOM;
-                      base -= size;
-                      // Segments of a stack are told apart by a 2px gap.
-                      const gap = stacked && s !== top ? GAP : 0;
-                      return (
-                        <path
-                          key={item.label}
-                          d={column(
-                            stacked ? start : start + s * (bar + GAP),
-                            foot - size + gap,
-                            bar,
-                            size - gap,
-                            stacked && s !== top ? 0 : 4,
-                          )}
-                          fill={seriesColor(s, series.length)}
-                        />
-                      );
-                    })}
-                    {i % every === 0 && (
-                      <text
-                        x={center(i)}
-                        y={height - 6}
-                        textAnchor="middle"
-                        className="fill-muted text-[11px]"
-                      >
-                        {text}
-                      </text>
-                    )}
+                  <g key={n}>
+                    <g clipPath={`url(#${clip})`}>
+                      {sizes.map((size, s) => {
+                        const foot = stacked ? base : height - BOTTOM;
+                        base -= size;
+                        // Segments of a stack are told apart by a 2px gap.
+                        const gap = stacked && s !== top ? GAP : 0;
+                        return (
+                          <path
+                            key={frame.names[s]}
+                            d={column(
+                              stacked ? start : start + s * (bar + GAP),
+                              foot - size + gap,
+                              bar,
+                              size - gap,
+                              stacked && s !== top ? 0 : 4,
+                            )}
+                            fill={seriesColor(s, frame.names.length)}
+                          />
+                        );
+                      })}
+                    </g>
+                    {u >= 0 &&
+                      u <= 1 &&
+                      seq % every === 0 && (
+                        <text
+                          x={across(u)}
+                          y={height - 6}
+                          textAnchor="middle"
+                          className="fill-muted text-[11px]"
+                        >
+                          {text}
+                        </text>
+                      )}
                   </g>
                 );
               })}

@@ -163,7 +163,7 @@ export function ActivityCalendar({
                   rx={3}
                   fill={shade(Math.ceil((day.count / peak) * 4))}
                   strokeWidth={1.5}
-                  className={active === i ? "stroke-ink" : undefined}
+                  className={`motion-safe:transition-[fill] motion-safe:duration-500 ${active === i ? "stroke-ink" : ""}`}
                   onPointerEnter={() => setSelected(i)}
                 />
               ))}
