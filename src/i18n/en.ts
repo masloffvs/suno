@@ -37,6 +37,7 @@ const system = {
     position: (column: number, row: number, width: number, height: number) =>
       `Column ${column}, row ${row}, size ${width} by ${height}`,
   },
+  actions: { more: "More actions" },
   report: {
     total: (value: string) => `Total: ${value}`,
     noData: "Nothing in this period",

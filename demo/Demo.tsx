@@ -32,6 +32,7 @@ import { accents, useAccent } from "./useAccent";
 import {
   LayoutGrid,
   LayoutDashboard,
+  ListChecks,
   Blend,
   Droplet,
   SlidersHorizontal,
@@ -49,6 +50,7 @@ import { BigTable } from "./BigTable";
 import { CampaignStructure } from "./CampaignStructure";
 import { FeedbackPage } from "./FeedbackPage";
 import { WidgetsDemo } from "./WidgetsDemo";
+import { ListsDemo } from "./ListsDemo";
 import { Mark } from "./Mark";
 
 const NodePage = lazy(() => import("./NodePage"));
@@ -94,6 +96,11 @@ const pages = [
     id: "widgets",
     group: "tools",
     icon: <LayoutDashboard size={15} />,
+  },
+  {
+    id: "lists",
+    group: "tools",
+    icon: <ListChecks size={15} />,
   },
   {
     id: "shader",
@@ -142,7 +149,8 @@ export function Demo() {
     page === "glass" ||
     page === "nodes" ||
     page === "feedback" ||
-    page === "widgets";
+    page === "widgets" ||
+    page === "lists";
   const current = pages.find((item) => item.id === page)!;
   const links = pages.map((item) => ({
     ...item,
@@ -304,6 +312,7 @@ export function Demo() {
                       page !== "shader" &&
                       page !== "feedback" &&
                       page !== "widgets" &&
+                      page !== "lists" &&
                       page !== "nodes" && (
                         <CampaignDialog value={form} onSave={saveCampaign} />
                       )}
@@ -321,6 +330,8 @@ export function Demo() {
                       ? t.inspector.feedback
                       : page === "widgets"
                         ? t.inspector.widgets
+                        : page === "lists"
+                          ? t.inspector.lists
                         : page === "shader"
                         ? t.inspector.shader
                         : page === "glass"
@@ -367,6 +378,18 @@ export function Demo() {
                         <p>
                           С клавиатуры: фокус на ручке, дальше стрелки.
                           Расстановка сохраняется в браузере.
+                        </p>
+                      </div>
+                    )}
+                    {page === "lists" && (
+                      <div className="space-y-3 px-3 text-xs text-muted">
+                        <p>
+                          Действие стоит рядом с тем, на что действует: над
+                          списком, в строке или под списком.
+                        </p>
+                        <p>
+                          Главная кнопка одна. Остальные уходят в меню, когда
+                          тесно, а опасные лежат там всегда.
                         </p>
                       </div>
                     )}
@@ -438,6 +461,7 @@ export function Demo() {
                 {page === "table" && <BigTable />}
                 {page === "feedback" && <FeedbackPage rows={rows} />}
                 {page === "widgets" && <WidgetsDemo rows={rows} />}
+                {page === "lists" && <ListsDemo />}
                 {page === "glass" && <GlassPreview />}
                 {page === "nodes" && (
                   <div className="card-surface h-[calc(100dvh-84px)] min-h-96 overflow-hidden">

@@ -36,6 +36,7 @@ const system: SystemMessages = {
     position: (column, row, width, height) =>
       `Колонка ${column}, строка ${row}, размер ${width} на ${height}`,
   },
+  actions: { more: "Ещё действия" },
   report: {
     total: (value) => `Всего: ${value}`,
     noData: "За этот период ничего",

@@ -44,6 +44,8 @@ export * from "./molecules/ShareBar";
 export * from "./molecules/Section";
 export * from "./molecules/Filters";
 export * from "./molecules/PagedTable";
+export * from "./molecules/ActionBar";
+export * from "./molecules/ListPanel";
 export * from "./widgets/ActivityWidget";
 export * from "./widgets/StorageWidget";
 export * from "./widgets/format-bytes";
