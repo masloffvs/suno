@@ -3,6 +3,7 @@
 @import "./node-editor.css";
 @import "./scrollbars.css";
 @import "./table.css";
+@import "./feedback.css";
 @source "./";
 @theme {
   --color-workspace: #f6f6f6;
@@ -15,6 +16,10 @@
   --color-accent: #d1fa76;
   --color-forest: #153e30;
   --color-leaf: #287250;
+  --color-info: #1f63b5;
+  --color-success: #1d7a46;
+  --color-warning: #8f5a00;
+  --color-danger: #c62f38;
 }
 @layer base {
   button:enabled {

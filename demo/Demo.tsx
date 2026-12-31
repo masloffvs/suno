@@ -37,6 +37,7 @@ import {
   Table2,
   Workflow,
   FolderTree,
+  MessageSquareWarning,
 } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { CampaignForm } from "./CampaignForm";
@@ -45,6 +46,7 @@ import { initialRows } from "./rows";
 import { CampaignTable } from "./CampaignTable";
 import { BigTable } from "./BigTable";
 import { CampaignStructure } from "./CampaignStructure";
+import { FeedbackPage } from "./FeedbackPage";
 import { Mark } from "./Mark";
 
 const NodePage = lazy(() => import("./NodePage"));
@@ -80,6 +82,11 @@ const pages = [
     id: "ranking",
     group: "analytics",
     icon: <ChartNoAxesColumn size={15} />,
+  },
+  {
+    id: "feedback",
+    group: "tools",
+    icon: <MessageSquareWarning size={15} />,
   },
   {
     id: "shader",
@@ -123,7 +130,11 @@ export function Demo() {
   const [previous, setPrevious] = useState<Page>("all");
   const isReport =
     page === "charts" || page === "traffic" || page === "ranking";
-  const isTool = page === "shader" || page === "glass" || page === "nodes";
+  const isTool =
+    page === "shader" ||
+    page === "glass" ||
+    page === "nodes" ||
+    page === "feedback";
   const current = pages.find((item) => item.id === page)!;
   const links = pages.map((item) => ({
     ...item,
@@ -283,6 +294,7 @@ export function Demo() {
                     {!isReport &&
                       page !== "auth" &&
                       page !== "shader" &&
+                      page !== "feedback" &&
                       page !== "nodes" && (
                         <CampaignDialog value={form} onSave={saveCampaign} />
                       )}
@@ -296,13 +308,15 @@ export function Demo() {
                 inspectorTitle={
                   isReport
                     ? t.inspector.report
-                    : page === "shader"
-                      ? t.inspector.shader
-                      : page === "glass"
-                        ? t.inspector.glass
-                        : page === "nodes"
-                          ? t.inspector.nodes
-                          : t.inspector.preview
+                    : page === "feedback"
+                      ? t.inspector.feedback
+                      : page === "shader"
+                        ? t.inspector.shader
+                        : page === "glass"
+                          ? t.inspector.glass
+                          : page === "nodes"
+                            ? t.inspector.nodes
+                            : t.inspector.preview
                 }
                 inspector={
                   <>
@@ -319,6 +333,18 @@ export function Demo() {
                         <Button onClick={() => navigate("table")}>
                           Все кампании
                         </Button>
+                      </div>
+                    )}
+                    {page === "feedback" && (
+                      <div className="space-y-3 px-3 text-xs text-muted">
+                        <p>
+                          Отправь пустую форму, чтобы увидеть ошибки. Они
+                          исчезают по мере исправления.
+                        </p>
+                        <p>
+                          Вкладки листаются стрелками. Столбец сортируется по
+                          возрастанию, по убыванию, затем порядок сбрасывается.
+                        </p>
                       </div>
                     )}
                     <div hidden={isReport || isTool}>
@@ -387,6 +413,7 @@ export function Demo() {
                   />
                 )}
                 {page === "table" && <BigTable />}
+                {page === "feedback" && <FeedbackPage rows={rows} />}
                 {page === "glass" && <GlassPreview />}
                 {page === "nodes" && (
                   <div className="card-surface h-[calc(100dvh-84px)] min-h-96 overflow-hidden">

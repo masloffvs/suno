@@ -100,6 +100,8 @@ createRoot(document.getElementById("root")!).render(
 
 ### Theme tokens
 
+Status colours: `info`, `success`, `warning`, `danger` (`text-danger`, `bg-success`), readable on `panel` and `paper` in both themes.
+
 Tailwind colours: `workspace`, `paper` (page, inputs), `panel` (cards), `ink` (text), `muted` (secondary text), `line` (borders),
 `accent` (accent surface), `forest` (text and dark surface that go with the accent), `leaf` (accent as text or line). Use them as `bg-panel`, `text-muted` and so on.
 
@@ -259,6 +261,7 @@ Controls:
 
 - `Button`: button props + `tone?: "primary" | "secondary" | "solid"`.
 - `IconButton`: button props + `label`; the icon goes in children. `className` replaces its whole style.
+- `Field`: `label, hint?, error?, required?, children(control)`. Ties a label, a hint and an error to one control: spread `control` onto `Input`, `Select`, `PasswordInput` or a native control. A non-empty `error` replaces the hint and marks the control as invalid.
 - `Input`, `Select`: native props. `PasswordInput`: input props without `type`.
 - `Checkbox`: `label, checked, mixed?, onChange(checked, shift)`.
 - `Switch`: `label, checked, onChange(value)`.
@@ -275,6 +278,8 @@ Layout and content:
 - `Sidebar`: `items: { id, label, icon, group? }[], value, onChange(id), brand?, footer?`.
 - `Panel`: `title, icon?, children`. `FieldRow`: `label, htmlFor?, children`. `Badge`: `active, children`.
 - `MetricCard`: `label, value, tone?: "plain" | "bright" | "dark", children` (a small graphic). `ExpandableCard`: the same + `details`, which it shows in a modal.
+- `Tabs`: `label, items: { id, label, icon?, badge?, disabled?, content }[], value, onChange(id), keepMounted?`. Only the open section is mounted unless `keepMounted` is set.
+- `Alert`: `tone?: "info" | "success" | "warning" | "danger", title?, children?, actions?, onClose?`. A message inside the page. `onClose` adds the close button; you hide the alert.
 - `LoadingPage`: `stage`.
 
 Overlays:
@@ -285,8 +290,10 @@ Overlays:
 
 Data:
 
-- `VirtualTable`: renders only visible rows. `label, items, itemKey(item), columns, header` (a `<tr>`), `row(item)` (the `<td>` cells), `footer?, empty?, rowProps?(item), rowBusy?(item), maxHeight?, minWidth?`. Set column widths on the header cells.
-- `SortHeader`: `label, direction?: "ascending" | "descending", onSort`. Sorting itself is up to you.
+- `DataTable`: the table to start with. `label, items, itemKey(item), columns, defaultSort?` and the other props of `VirtualTable` except `header` and `row`. A column is `{ id, title, cell(item), sortBy?(item), width?, align?: "start" | "end" }`; it is sortable if it has `sortBy`. A click goes ascending, descending, original order. Missing values stay last. Keep `columns` outside of render or in `useMemo`.
+- `useSort(items, columns, initial?)` returns `{ sorted, sort, setSort, toggle(id) }`. Use it when the table shows one page of a list: sort, then paginate `sorted`, and pass `sort` and `onSort={toggle}` to `DataTable`. For sorting on a server pass your own `sort` and `onSort`.
+- `VirtualTable`: the lower level, for a custom header or cells. It renders only visible rows. `label, items, itemKey(item), columns, header` (a `<tr>`), `row(item)` (the `<td>` cells), `footer?, empty?, rowProps?(item), rowBusy?(item), maxHeight?, minWidth?`. Set column widths on the header cells.
+- `SortHeader`: `label, direction?: "ascending" | "descending", onSort`. A heading for `VirtualTable`; it does not sort by itself.
 - `usePagination(items, initialSize?)` with `Pagination`: `page, pageSize, total, sizes?, onPageChange, onPageSizeChange?`.
 - `useSelection()` holds the selected ids; `useRowSelection(selection, order)` adds mouse and keyboard gestures for rows; `SelectionBar`: `count, note?, onClear, children`.
 - `Tree`: `label, nodes: { id, label, icon?, meta?, children? }[], defaultExpanded?, checked?, onCheck?(leafIds, next), onAction?(node)`.
@@ -301,48 +308,89 @@ Charts (numbers follow the locale unless you pass `format`):
 - `DitherImage`: `src, alt, settings?, cell?`; fills its positioned parent.
 
 ```tsx
-// file: table.tsx
+// file: form.tsx
 import { useState } from "react";
+import { Alert, Button, Field, Input } from "suno-ui";
+
+export function EmailForm({ save }: { save: (email: string) => void }) {
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  const [saved, setSaved] = useState(false);
+  return (
+    <form
+      noValidate
+      className="grid gap-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!email.includes("@")) return setError("Enter a valid email");
+        save(email);
+        setSaved(true);
+      }}
+    >
+      <Field label="Email" hint="For reports" error={error} required>
+        {(control) => (
+          <Input
+            {...control}
+            type="email"
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setError("");
+            }}
+          />
+        )}
+      </Field>
+      {saved && (
+        <Alert tone="success" title="Saved" onClose={() => setSaved(false)} />
+      )}
+      <Button type="submit">Save</Button>
+    </form>
+  );
+}
+```
+
+```tsx
+// file: table.tsx
 import {
-  Button,
-  Modal,
+  DataTable,
   Pagination,
   Panel,
   usePagination,
-  VirtualTable,
+  useSort,
+  type Column,
 } from "suno-ui";
 
-const orders = Array.from({ length: 500 }, (_, i) => ({
-  id: i + 1,
-  sum: i * 10,
-}));
+type Order = { id: number; customer: string; sum: number };
+const columns: Column<Order>[] = [
+  { id: "id", title: "ID", width: 80, cell: (order) => order.id },
+  {
+    id: "customer",
+    title: "Customer",
+    sortBy: (order) => order.customer,
+    cell: (order) => order.customer,
+  },
+  {
+    id: "sum",
+    title: "Sum",
+    align: "end",
+    sortBy: (order) => order.sum,
+    cell: (order) => order.sum,
+  },
+];
 
-export function OrdersTable() {
-  const pages = usePagination(orders, 25);
-  const [open, setOpen] = useState<number | null>(null);
+// Without pages this is just <DataTable label items itemKey columns />.
+export function OrdersTable({ orders }: { orders: Order[] }) {
+  const { sorted, sort, toggle } = useSort(orders, columns);
+  const pages = usePagination(sorted, 25);
   return (
     <Panel title="Orders">
-      <VirtualTable
+      <DataTable
         label="Orders"
         items={pages.pageItems}
         itemKey={(order) => order.id}
-        columns={2}
-        header={
-          <tr className="bg-paper text-muted">
-            <th className="w-20 py-1">ID</th>
-            <th>Sum</th>
-          </tr>
-        }
-        row={(order) => (
-          <>
-            <td>
-              <Button tone="secondary" onClick={() => setOpen(order.id)}>
-                {order.id}
-              </Button>
-            </td>
-            <td>{order.sum}</td>
-          </>
-        )}
+        columns={columns}
+        sort={sort}
+        onSort={toggle}
       />
       <Pagination
         page={pages.page}
@@ -351,13 +399,6 @@ export function OrdersTable() {
         onPageChange={pages.setPage}
         onPageSizeChange={pages.setPageSize}
       />
-      <Modal
-        open={open !== null}
-        title={`Order ${open}`}
-        onClose={() => setOpen(null)}
-      >
-        <p className="px-3 pb-3 text-xs">Details</p>
-      </Modal>
     </Panel>
   );
 }

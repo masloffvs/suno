@@ -21,6 +21,14 @@ const system = {
     toLight: "Light theme",
     toDark: "Dark theme",
   },
+  alert: {
+    /** Read out before the text, since colour and icon are not heard. */
+    info: "Note",
+    success: "Done",
+    warning: "Warning",
+    danger: "Error",
+    close: "Close message",
+  },
   accent: { label: "Accent colour" },
   menu: { busy: (label: string) => `${label}: in progress` },
   password: { show: "Show password", hide: "Hide password" },

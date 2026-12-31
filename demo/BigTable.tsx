@@ -1,35 +1,43 @@
-import { Panel, VirtualTable } from "../src";
+import { DataTable, Panel, type Column } from "../src";
 
 const number = new Intl.NumberFormat("ru-RU");
 const events = Array.from({ length: 100_000 }, (_, i) => ({
   id: i + 1,
   clicks: (i * 7919) % 9973,
 }));
+const columns: Column<(typeof events)[number]>[] = [
+  {
+    id: "id",
+    title: "№",
+    width: 96,
+    sortBy: (event) => event.id,
+    cell: (event) => (
+      <span className="leading-6 text-muted">{number.format(event.id)}</span>
+    ),
+  },
+  { id: "name", title: "Переход", cell: (event) => "Событие " + event.id },
+  {
+    id: "clicks",
+    title: "Клики",
+    width: 112,
+    align: "end",
+    sortBy: (event) => event.clicks,
+    cell: (event) => number.format(event.clicks),
+  },
+];
 
-/** Shows that a list this long still scrolls: only visible rows exist. */
+/** Shows that a list this long still scrolls and sorts. */
 export function BigTable() {
   return (
-    <Panel title={"Большой список · " + number.format(events.length) + " строк"}>
-      <VirtualTable
+    <Panel
+      title={"Большой список · " + number.format(events.length) + " строк"}
+    >
+      <DataTable
         label="Большой список"
         items={events}
         itemKey={(event) => event.id}
-        columns={3}
+        columns={columns}
         maxHeight="40dvh"
-        header={
-          <tr className="bg-paper text-muted">
-            <th className="w-24 py-1">№</th>
-            <th>Переход</th>
-            <th className="w-28">Клики</th>
-          </tr>
-        }
-        row={(event) => (
-          <>
-            <td className="h-8 text-muted">{number.format(event.id)}</td>
-            <td>Событие {event.id}</td>
-            <td>{number.format(event.clicks)}</td>
-          </>
-        )}
       />
     </Panel>
   );

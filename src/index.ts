@@ -11,6 +11,10 @@ export * from "./molecules/SearchField";
 export * from "./molecules/SortHeader";
 export * from "./molecules/VirtualTable";
 export * from "./molecules/ActionMenu";
+export * from "./molecules/DataTable";
+export * from "./molecules/Field";
+export * from "./molecules/Alert";
+export * from "./molecules/Tabs";
 
 export * from "./atoms/Checkbox";
 export * from "./molecules/Sidebar";
@@ -49,6 +53,7 @@ export * from "./molecules/DialogHeader";
 
 export * from "./hooks/use-selection";
 export * from "./hooks/use-pagination";
+export * from "./hooks/use-sort";
 export * from "./molecules/Pagination";
 export * from "./molecules/SelectionBar";
 export * from "./molecules/Tree";

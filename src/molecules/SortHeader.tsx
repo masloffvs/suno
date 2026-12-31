@@ -4,11 +4,14 @@ export function SortHeader({
   direction,
   onSort,
   className,
+  width,
 }: {
   label: string;
   direction?: "ascending" | "descending";
   onSort: () => void;
   className?: string;
+  /** In pixels. */
+  width?: number;
 }) {
   const Icon =
     direction === "ascending"
@@ -17,7 +20,12 @@ export function SortHeader({
         ? ArrowDown
         : ArrowUpDown;
   return (
-    <th scope="col" aria-sort={direction} className={className}>
+    <th
+      scope="col"
+      aria-sort={direction}
+      className={className}
+      style={{ width }}
+    >
       <button
         type="button"
         className="inline-flex items-center gap-1 py-1 hover:text-ink"

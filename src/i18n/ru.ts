@@ -22,6 +22,13 @@ const system: SystemMessages = {
     toLight: "Светлая тема",
     toDark: "Тёмная тема",
   },
+  alert: {
+    info: "Информация",
+    success: "Готово",
+    warning: "Внимание",
+    danger: "Ошибка",
+    close: "Закрыть сообщение",
+  },
   accent: { label: "Цвет акцента" },
   menu: { busy: (label) => `${label}: выполняется` },
   password: { show: "Показать пароль", hide: "Скрыть пароль" },

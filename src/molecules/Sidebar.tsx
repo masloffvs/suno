@@ -42,7 +42,7 @@ export function Sidebar<T extends string>({
       initial={false}
       animate={{ width: collapsed ? 48 : 196 }}
       transition={transition}
-      className="flex flex-col max-w-12 shrink-0 bg-black text-white [--color-muted:#aaa] [--color-ink:white] [--color-line:#272727] p-1.5 sm:max-w-none overflow-y-auto"
+      className="flex flex-col max-w-12 shrink-0 bg-black text-white [--color-muted:#aaa] [--color-ink:white] [--color-line:#272727] [--button-face:#303030] [--button-glint:rgb(255_255_255/15%)] p-1.5 sm:max-w-none overflow-y-auto"
     >
       <div className="relative space-y-1">
         {brand && (

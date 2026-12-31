@@ -147,7 +147,7 @@ export function AuthPage({ dark, toggle, back, enter }: Props) {
                 />
               )}
               {error && (
-                <p role="alert" className="text-xs text-red-500">
+                <p role="alert" className="text-xs text-danger">
                   {error}
                 </p>
               )}

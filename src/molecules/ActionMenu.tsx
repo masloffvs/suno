@@ -113,7 +113,7 @@ export function ActionMenu({
             type="button"
             role="menuitem"
             disabled={action.disabled}
-            className={`flex h-[30px] items-center gap-2 rounded-[10px] px-2.5 text-xs enabled:hover:bg-paper focus-visible:bg-paper disabled:opacity-40 ${action.tone === "danger" ? "text-[#e5484d]" : ""}`}
+            className={`flex h-[30px] items-center gap-2 rounded-[10px] px-2.5 text-xs enabled:hover:bg-paper focus-visible:bg-paper disabled:opacity-40 ${action.tone === "danger" ? "text-danger" : ""}`}
             onClick={(event) => {
               event.currentTarget
                 .closest<HTMLElement>(".suno-menu")!

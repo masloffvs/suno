@@ -41,7 +41,7 @@ export function CodeInput({
         {Array.from({ length: 6 }, (_, i) => (
           <span
             key={i}
-            className={`relative grid h-12 place-items-center overflow-hidden rounded-xl bg-paper text-xl font-medium tabular-nums motion-safe:transition-colors motion-safe:duration-150 ${i === Math.min(caret, 5) ? "group-focus-within/code:bg-accent/25" : ""} ${invalid ? "text-red-500" : ""}`}
+            className={`relative grid h-12 place-items-center overflow-hidden rounded-xl bg-paper text-xl font-medium tabular-nums motion-safe:transition-colors motion-safe:duration-150 ${i === Math.min(caret, 5) ? "group-focus-within/code:bg-accent/25" : ""} ${invalid ? "text-danger" : ""}`}
           >
             <AnimatePresence initial={false}>
               {value[i] ? (
