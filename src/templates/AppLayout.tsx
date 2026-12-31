@@ -11,6 +11,8 @@ type Props = {
   actions?: ReactNode;
   inspector: ReactNode;
   inspectorTitle: string;
+  /** Starts with the right panel closed; its button in the header opens it. */
+  defaultInspectorClosed?: boolean;
   children: ReactNode;
 };
 export function AppLayout({
@@ -20,9 +22,10 @@ export function AppLayout({
   actions,
   inspector,
   inspectorTitle,
+  defaultInspectorClosed = false,
   children,
 }: Props) {
-  const [closed, setClosed] = useState(false);
+  const [closed, setClosed] = useState(defaultInspectorClosed);
   const { system } = useLocale();
   const [expanded, setExpanded] = useState(false);
   const [mobile, setMobile] = useState(false);
