@@ -1,0 +1,22 @@
+@import "tailwindcss" source(none);
+@import "./src/styles.css";
+@source "./demo";
+@font-face {
+  font-family: "Google Sans Variable";
+  src: url("./node_modules/@fontsource-variable/google-sans/files/google-sans-latin-wght-normal.woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Google Sans Variable";
+  src: url("./node_modules/@fontsource-variable/google-sans/files/google-sans-cyrillic-wght-normal.woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0400-04FF;
+}
+
+/* The theme sits on an inner element: the page itself must follow it, or the
+   canvas behind a page scrollbar stays white. */
+html:has([data-theme="dark"]) {
+  color-scheme: dark;
+}

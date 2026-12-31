@@ -1,0 +1,12 @@
+<svg
+      viewBox="0 0 480 190"
+      preserveAspectRatio="none"
+      xmlns="http://www.w3.org/2000/svg" width="960" height="380"
+      aria-hidden="true"
+    >
+      <rect width="480" height="190" fill="#b9ddf5" />
+      <circle cx="320" cy="106" r="77" fill="#efff99" />
+      <path d="M0 55 Q110 36 246 110 T480 120 V190 H0" fill="#87b963" />
+      <path d="M0 180 C230 170 240 65 480 52 V190 H0" fill="#386749" />
+      <path d="M0 94 C156 80 255 185 480 134 V190 H0" fill="#163e30" />
+      </svg>

@@ -1,0 +1,91 @@
+/* Rows dissolve under the header and above the footer while there is more to
+   scroll. The fades hang from the sticky cells, so they need no measuring. */
+.suno-vtable :is(thead th, tfoot td) {
+  position: relative;
+}
+.suno-vtable thead th::after,
+.suno-vtable tfoot td::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 36px;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.suno-vtable thead th::after {
+  top: 100%;
+  background: linear-gradient(
+    var(--color-panel),
+    color-mix(in srgb, var(--color-panel) 65%, transparent) 40%,
+    transparent
+  );
+}
+.suno-vtable tfoot td::before {
+  bottom: 100%;
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--color-panel) 65%, transparent) 60%,
+    var(--color-panel)
+  );
+}
+.suno-vtable[data-at-top="true"] thead th::after,
+.suno-vtable[data-at-bottom="true"] tfoot td::before,
+.suno-vtable[data-empty] :is(th::after, td::before) {
+  opacity: 0;
+}
+
+/* A row with its menu open stays marked, so the menu's target is clear. */
+.suno-vtable tbody tr:has(:popover-open) {
+  background: color-mix(in srgb, var(--color-leaf) 16%, transparent);
+}
+
+/* A row being worked on: a marker at its start and a light sweeping across.
+   The fixed attachment makes the cells share one continuous band. */
+.suno-vtable tbody tr[data-busy] {
+  background: color-mix(in srgb, var(--color-leaf) 9%, transparent);
+}
+.suno-vtable tbody tr[data-busy] td:first-child {
+  box-shadow: inset 3px 0 var(--color-leaf);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .suno-vtable tbody tr[data-busy] td {
+    background-image: linear-gradient(
+      100deg,
+      transparent 30%,
+      color-mix(in srgb, var(--color-leaf) 22%, transparent) 50%,
+      transparent 70%
+    );
+    background-size: 480px 100%;
+    background-attachment: fixed;
+    animation: suno-sweep 1.3s linear infinite;
+  }
+}
+@keyframes suno-sweep {
+  to {
+    background-position-x: 480px;
+  }
+}
+
+.suno-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  min-width: 196px;
+  padding: 4px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-panel);
+  color: var(--color-ink);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
+  text-align: left;
+}
+.suno-menu:popover-open {
+  display: flex;
+  flex-direction: column;
+}
+@media (forced-colors: active) {
+  .suno-vtable :is(th::after, td::before) {
+    display: none;
+  }
+}

@@ -1,0 +1,45 @@
+/* A slim floating pill in place of the system scrollbar. The grey is
+   translucent, so one value works on light, dark and accent surfaces.
+   Forced colours keep the system scrollbar. */
+@layer base {
+  @media not (forced-colors: active) {
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+      background: transparent;
+    }
+    /* The transparent border is the gap around the pill. */
+    ::-webkit-scrollbar-thumb {
+      min-height: 40px;
+      min-width: 40px;
+      border: 3px solid transparent;
+      border-radius: 99px;
+      background: rgb(128 128 128 / 38%) padding-box;
+    }
+    ::-webkit-scrollbar-thumb:hover,
+    ::-webkit-scrollbar-thumb:active {
+      border-width: 2px;
+      background-color: rgb(128 128 128 / 70%);
+    }
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    /* Keeps the ends of the pill clear of rounded corners. */
+    :is(
+      .card-surface,
+      .suno-modal,
+      .suno-expand
+    )::-webkit-scrollbar-track:vertical {
+      margin-block: 14px;
+    }
+
+    /* Firefox has no scrollbar pseudo-elements. Chrome must not get these:
+       they would switch the rules above off. */
+    @supports not selector(::-webkit-scrollbar) {
+      * {
+        scrollbar-width: thin;
+        scrollbar-color: rgb(128 128 128 / 50%) transparent;
+      }
+    }
+  }
+}

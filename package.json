@@ -1,0 +1,33 @@
+{
+  "name": "suno-ui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node-editor": "./src/node-editor.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "scripts": {
+    "dev": "bun --hot index.html",
+    "build": "bun build.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/google-sans": "5.3.5",
+    "@xyflow/react": "13.1.0",
+    "bun-plugin-tailwind": "0.1.2",
+    "d3-scale": "4.0.2",
+    "d3-shape": "3.2.0",
+    "framer-motion": "13.2.0",
+    "lucide-react": "1.47.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-virtuoso": "4.18.28",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@babel/core": "7.29.21",
+    "babel-plugin-react-compiler": "1.0.0",
+    "@types/d3-scale": "^4.0.0",
+    "@types/d3-shape": "^3.1.0"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "suno-ui",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["--hot", "index.html", "--port=3123"],
+      "port": 3123
+    }
+  ]
+}

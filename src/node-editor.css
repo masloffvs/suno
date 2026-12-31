@@ -1,0 +1,110 @@
+@import "@xyflow/react/base.css";
+
+/* Unlayered on purpose: React Flow's own layer outranks Tailwind utilities. */
+.suno-node-editor {
+  --glass-shadow: 0 4px 12px rgb(0 0 0 / 14%);
+  --xy-background-color: transparent;
+  --xy-background-pattern-color: color-mix(
+    in srgb,
+    var(--color-ink) 16%,
+    transparent
+  );
+  --xy-attribution-background-color: transparent;
+  --xy-selection-background-color: color-mix(
+    in srgb,
+    var(--color-leaf) 10%,
+    transparent
+  );
+  --xy-selection-border: 1px solid var(--color-leaf);
+}
+.suno-node-editor .react-flow__nodesselection-rect {
+  background: transparent;
+  border-radius: 18px;
+}
+.suno-node-map-view {
+  position: absolute;
+  inset: 0 auto auto 0;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-ink) 45%, transparent),
+    0 0 0 400px color-mix(in srgb, var(--color-paper) 72%, transparent);
+}
+.suno-node-editor .react-flow__node:focus-visible {
+  box-shadow: none;
+}
+.suno-node {
+  border-radius: 18px;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 9%, transparent),
+    0 4px 14px rgb(0 0 0 / 10%);
+  transition: box-shadow 0.14s;
+}
+.suno-node[data-selected="true"],
+.react-flow__node:focus-visible .suno-node {
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-leaf),
+    0 4px 14px rgb(0 0 0 / 10%);
+}
+[data-dragging="true"] > .suno-node {
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-leaf),
+    0 16px 32px rgb(0 0 0 / 24%);
+}
+.suno-node-remove {
+  opacity: 0;
+}
+.suno-node:is(:hover, :focus-within, [data-selected="true"]) .suno-node-remove {
+  opacity: 1;
+}
+
+.suno-port {
+  top: 14px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--port);
+  border-radius: 50%;
+  background: var(--color-panel);
+  transition:
+    opacity 0.14s,
+    scale 0.14s;
+}
+/* The dot stays small, the target does not. */
+.suno-port::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+}
+.suno-port[data-connected="true"] {
+  background: var(--port);
+}
+.suno-port[data-dimmed="true"] {
+  opacity: 0.2;
+}
+.suno-port:is(:hover, .valid):not([data-dimmed="true"]) {
+  scale: 1.4;
+}
+
+.suno-wire.react-flow__edge-path {
+  stroke: var(--port);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.react-flow__edge:is(:hover, :focus-visible) .suno-wire,
+.suno-wire[data-state="selected"] {
+  stroke: var(--port);
+  stroke-width: 3;
+}
+.suno-wire[data-state="pulling"] {
+  stroke-dasharray: 1 7;
+}
+.suno-wire[data-state="invalid"] {
+  stroke-dasharray: 1 7;
+  opacity: 0.35;
+}
+@media (prefers-reduced-motion: reduce) {
+  .suno-node,
+  .suno-port {
+    transition: none;
+  }
+}

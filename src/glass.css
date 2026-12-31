@@ -1,0 +1,35 @@
+/* The base rule is the flat level: no backdrop reads, safe without a GPU. */
+.suno-glass {
+  --glass-rim: rgb(255 255 255 / 85%);
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--color-ink) 5%, transparent),
+      transparent 45%
+    ),
+    var(--color-panel);
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 9%, transparent),
+    var(--glass-shadow, 0 12px 32px rgb(0 0 0 / 22%));
+}
+[data-theme="dark"] .suno-glass {
+  --glass-rim: rgb(255 255 255 / 26%);
+}
+.suno-glass[data-glass="blur"] {
+  background: color-mix(in srgb, var(--color-panel) 74%, transparent);
+  backdrop-filter: blur(14px) saturate(1.35);
+}
+/* One even tone from rim to rim, enough for small text over black or white. */
+.suno-glass[data-glass="refract"] {
+  background: color-mix(in srgb, var(--color-panel) 56%, transparent);
+  box-shadow:
+    inset 1px 1px 1px var(--glass-rim),
+    inset -1px -1px 1px color-mix(in srgb, var(--glass-rim) 55%, transparent),
+    inset 0 0 14px color-mix(in srgb, var(--glass-rim) 22%, transparent),
+    var(--glass-shadow, 0 12px 32px rgb(0 0 0 / 22%));
+}
+/* The scrim darkens the page, so light dialogs need more tone for muted text. */
+[data-theme="light"] dialog.suno-glass[data-glass="refract"] {
+  background: color-mix(in srgb, var(--color-panel) 74%, transparent);
+}

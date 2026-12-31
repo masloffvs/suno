@@ -1,0 +1,73 @@
+@import "./controls.css";
+@import "./glass.css";
+@import "./node-editor.css";
+@import "./scrollbars.css";
+@import "./table.css";
+@source "./";
+@theme {
+  --color-workspace: #f6f6f6;
+  --font-sans: "Google Sans Variable", sans-serif;
+  --color-paper: #eff1ee;
+  --color-panel: #ffffff;
+  --color-ink: #17241e;
+  --color-muted: #626d66;
+  --color-line: #e3e7df;
+  --color-accent: #d1fa76;
+  --color-forest: #153e30;
+  --color-leaf: #287250;
+}
+@layer base {
+  button:enabled {
+    cursor: pointer;
+  }
+  :focus {
+    outline: none;
+  }
+  :focus-visible {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-leaf) 24%, transparent);
+  }
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline: 2px solid Highlight;
+    }
+  }
+}
+@layer components {
+  .card-surface {
+    border-radius: 21px;
+  }
+  @supports (corner-shape: squircle) {
+    .card-surface {
+      border-radius: 32px;
+      corner-shape: squircle;
+    }
+  }
+}
+
+/* Categorical slots for charts with several series. The order keeps neighbours
+   distinct with colour blindness, so assign them in sequence. */
+:root {
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
+  --chart-6: #008a17;
+}
+[data-theme="dark"] {
+  --color-workspace: #0d0d0d;
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-5: #e24d8b;
+  --chart-6: #0aac23;
+}
+[data-theme="light"] {
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
+  --chart-6: #008a17;
+}

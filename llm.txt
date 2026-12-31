@@ -1,0 +1,487 @@
+# suno-ui
+
+> A compact React 19 UI kit: atoms, molecules, page templates, charts, tables and a node editor.
+> Styled with Tailwind CSS 4, light and dark themes, built-in i18n (Russian and English, extendable).
+
+This file is for people and coding agents that add suno-ui to a project.
+The package ships TypeScript source, not a build: the app's bundler compiles it.
+
+Entry points:
+
+- `suno-ui`: all components, hooks and i18n.
+- `suno-ui/node-editor`: the node editor. A separate entry, so React Flow is loaded only where it is used.
+- `suno-ui/styles.css`: design tokens and component styles. Required.
+
+## 1. Install
+
+The package is private and not on npm. Install it from a folder or from git:
+
+```json
+{
+  "dependencies": {
+    "suno-ui": "file:../suno",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5"
+  }
+}
+```
+
+- Use exactly the React version from the kit's own package.json. A second copy of React breaks hooks ("Invalid hook call").
+- With `file:` the package manager may copy the folder: reinstall after the kit changes.
+- Install `@xyflow/react` in the app too if you import types or helpers from it directly, and an icon set for your own icons (the kit itself uses `lucide-react`).
+
+## 2. Bundler
+
+Tailwind CSS 4 has to process the stylesheet. Checked setups:
+
+Vite (`vite.config.js`; needs `@vitejs/plugin-react` and `@tailwindcss/vite`):
+
+```js
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+export default { plugins: [react(), tailwindcss()] };
+```
+
+Bun (`build.ts`; needs `bun-plugin-tailwind`):
+
+```ts
+import tailwind from "bun-plugin-tailwind";
+await Bun.build({
+  entrypoints: ["./index.html"],
+  outdir: "./dist",
+  plugins: [tailwind],
+});
+```
+
+Other bundlers are not checked. They must compile TypeScript and JSX inside `node_modules/suno-ui`
+(in Next.js that is `transpilePackages: ["suno-ui"]`), and components need the client: they use hooks and have no "use client" directive.
+
+TypeScript: `"moduleResolution": "bundler"`, `"jsx": "react-jsx"`, `lib` with `esnext` and `dom`.
+
+## 3. Styles
+
+```css
+/* app.css */
+@import "tailwindcss";
+@import "suno-ui/styles.css";
+```
+
+`suno-ui/styles.css` registers its own sources with Tailwind, so no extra `@source` is needed for the kit.
+
+The font is not included. The kit asks for "Google Sans Variable" and falls back to sans-serif. Either load
+`@fontsource-variable/google-sans` in the app or set another font after the import:
+
+```css
+@theme {
+  --font-sans: "Inter", sans-serif;
+}
+```
+
+## 4. Root of the app
+
+```tsx
+// file: app.tsx
+import { createRoot } from "react-dom/client";
+import { Button, en, LocaleProvider } from "suno-ui";
+import "./app.css";
+
+createRoot(document.getElementById("root")!).render(
+  <LocaleProvider locale={en}>
+    <div data-theme="dark" className="min-h-screen bg-paper text-ink">
+      <Button>Save</Button>
+    </div>
+  </LocaleProvider>,
+);
+```
+
+- `data-theme="light" | "dark"` must be on an element around the kit. Switch the theme by changing the attribute.
+- Without `LocaleProvider` the kit speaks Russian.
+
+### Theme tokens
+
+Tailwind colours: `workspace`, `paper` (page, inputs), `panel` (cards), `ink` (text), `muted` (secondary text), `line` (borders),
+`accent` (accent surface), `forest` (text and dark surface that go with the accent), `leaf` (accent as text or line). Use them as `bg-panel`, `text-muted` and so on.
+
+To change the accent, set three variables on the `data-theme` element:
+
+```tsx
+// file: accent.tsx
+import type { CSSProperties, ReactNode } from "react";
+
+export function Accent({ dark, children }: { dark: boolean; children: ReactNode }) {
+  const style = {
+    "--color-accent": "#93cbff",
+    "--color-forest": "#112f57",
+    // On dark surfaces the accent itself is readable; on light ones it is not.
+    "--color-leaf": dark ? "#93cbff" : "#215c98",
+  } as CSSProperties;
+  return (
+    <div data-theme={dark ? "dark" : "light"} style={style}>
+      {children}
+    </div>
+  );
+}
+```
+
+## 5. i18n
+
+A locale has two independent sets of strings:
+
+- `system`: what the kit shows or reads out by itself (button labels, aria-labels, empty states).
+- `messages`: the strings of your application, in any shape you like.
+
+Never edit files in `suno-ui/src/i18n` from an app. Use `defineLocale()`: it builds a new locale on top of `base`,
+takes everything you leave out from `base`, and does not change `base`.
+
+```ts
+defineLocale({
+  code,      // BCP 47 tag: "en", "pt-BR". Numbers and dates are formatted for it.
+  base,      // en, ru or any locale made with defineLocale
+  system,    // optional: changes to the kit's strings, any part of them
+  messages,  // optional: your strings
+});
+```
+
+### Add your own strings
+
+```ts
+// file: i18n.ts
+import { defineLocale, en as baseEn, plural, ru as baseRu } from "suno-ui";
+
+export const en = defineLocale({
+  code: "en",
+  base: baseEn,
+  messages: {
+    save: "Save",
+    orders: {
+      title: "Orders",
+      count: (n: number) => plural("en", n, { one: "order", other: "orders" }),
+    },
+  },
+});
+
+// Gives types to useLocale().messages and checks the other locales against it.
+declare module "suno-ui" {
+  interface Register {
+    locale: typeof en;
+  }
+}
+
+export const ru = defineLocale({
+  code: "ru",
+  base: baseRu,
+  messages: {
+    save: "Сохранить",
+    orders: {
+      title: "Заказы",
+      count: (n: number) =>
+        plural("ru", n, {
+          one: "заказ",
+          few: "заказа",
+          many: "заказов",
+          other: "заказа",
+        }),
+    },
+  },
+});
+```
+
+```tsx
+// file: orders.tsx
+import { useState } from "react";
+import { Button, LocaleProvider, useLocale } from "suno-ui";
+import { en, ru } from "./i18n";
+
+function Orders({ total }: { total: number }) {
+  const { messages: t, number, date } = useLocale();
+  return (
+    <p>
+      {t.orders.title}: {number(total)} {t.orders.count(total)},{" "}
+      {date(Date.now(), { day: "numeric", month: "long" })}
+    </p>
+  );
+}
+
+export function App() {
+  const [locale, setLocale] = useState(en);
+  return (
+    <LocaleProvider locale={locale}>
+      <Orders total={1200} />
+      <Button onClick={() => setLocale(locale === en ? ru : en)}>
+        {locale.code}
+      </Button>
+    </LocaleProvider>
+  );
+}
+```
+
+After `Register` is declared, `LocaleProvider` rejects a locale that lacks any of the registered strings.
+That includes the built-in `en` and `ru`: from then on use the ones from your `i18n.ts`.
+
+### Add a language or change a system string
+
+```ts
+// file: de.ts
+import { defineLocale } from "suno-ui";
+import { en } from "./i18n";
+
+export const de = defineLocale({
+  code: "de",
+  base: en, // whatever is not translated yet stays English
+  system: {
+    dialog: { close: "Dialog schließen" },
+    pagination: {
+      next: "Nächste Seite",
+      perPage: (size) => `${size} pro Seite`,
+    },
+  },
+  messages: { save: "Speichern", orders: { title: "Bestellungen" } },
+});
+```
+
+- The full list of system strings with their arguments is `node_modules/suno-ui/src/i18n/en.ts`.
+- For a complete translation type the object as `SystemMessages`: TypeScript then lists what is missing.
+- A message is a string or a function that returns one. There is no message syntax to learn, `{name}` is not replaced.
+- `useLocale()` returns `{ code, system, messages, number, date }`. `number` and `date` take the options of `Intl.NumberFormat` and `Intl.DateTimeFormat`.
+- `plural(code, count, forms)` picks a form by the plural rules of the language. `other` is required.
+- Create locales once, outside of components.
+- The kit does not touch `<html lang>`. Set `document.documentElement.lang = locale.code` in the app.
+- Right-to-left layouts are not supported yet.
+- Props such as `label`, `title` and column headings are yours: pass translated strings.
+
+## 6. Components
+
+All are named exports of `suno-ui`. `label` is an accessible name unless stated otherwise, and it is required where listed.
+Inputs are controlled: pass a value and `onChange`. Exact props are in `src/{atoms,molecules,templates}/<Name>.tsx`.
+
+Controls:
+
+- `Button`: button props + `tone?: "primary" | "secondary" | "solid"`.
+- `IconButton`: button props + `label`; the icon goes in children. `className` replaces its whole style.
+- `Input`, `Select`: native props. `PasswordInput`: input props without `type`.
+- `Checkbox`: `label, checked, mixed?, onChange(checked, shift)`.
+- `Switch`: `label, checked, onChange(value)`.
+- `Segments`: `label, values: string[], value, onChange(value)`.
+- `Slider`: `label, value, min, max, step?, unit?, onChange(number)`; the label is visible.
+- `CodeInput`: six digits, `value, onChange(digits), invalid?`. It takes focus when mounted.
+- `SearchField`: `label, value, onChange(value)`; the label is also the placeholder.
+- `ActionMenu`: `label, actions: { label, icon?, onSelect, disabled?, tone?: "danger" }[], busy?`.
+- `ThemeToggle`: `dark, onToggle`. `AccentPicker`: `options: { label, color }[], value, onChange(color)`.
+
+Layout and content:
+
+- `AppLayout`: the page. `navigation, title, actions?, inspector, inspectorTitle, layers?, children`. `layers` are sheets above the page: `{ id, title, content, actions?, onClose }[]`.
+- `Sidebar`: `items: { id, label, icon, group? }[], value, onChange(id), brand?, footer?`.
+- `Panel`: `title, icon?, children`. `FieldRow`: `label, htmlFor?, children`. `Badge`: `active, children`.
+- `MetricCard`: `label, value, tone?: "plain" | "bright" | "dark", children` (a small graphic). `ExpandableCard`: the same + `details`, which it shows in a modal.
+- `LoadingPage`: `stage`.
+
+Overlays:
+
+- `Modal`: `open, title, onClose, children`. `Drawer`: `id, open, title, onClose, children, footer?`.
+- `DialogActions`: a row for the buttons of a modal. `Dialog`: the bare surface under both.
+- `Glass`: a refracting glass surface. `GlassProvider settings={{ quality }}` sets `"auto" | "refract" | "blur" | "flat"` for everything inside. "auto" picks a cheaper effect on weak devices, so leave it unless you have a reason.
+
+Data:
+
+- `VirtualTable`: renders only visible rows. `label, items, itemKey(item), columns, header` (a `<tr>`), `row(item)` (the `<td>` cells), `footer?, empty?, rowProps?(item), rowBusy?(item), maxHeight?, minWidth?`. Set column widths on the header cells.
+- `SortHeader`: `label, direction?: "ascending" | "descending", onSort`. Sorting itself is up to you.
+- `usePagination(items, initialSize?)` with `Pagination`: `page, pageSize, total, sizes?, onPageChange, onPageSizeChange?`.
+- `useSelection()` holds the selected ids; `useRowSelection(selection, order)` adds mouse and keyboard gestures for rows; `SelectionBar`: `count, note?, onClear, children`.
+- `Tree`: `label, nodes: { id, label, icon?, meta?, children? }[], defaultExpanded?, checked?, onCheck?(leafIds, next), onAction?(node)`.
+
+Charts (numbers follow the locale unless you pass `format`):
+
+- `LineChart`: `label, labels: string[], series: { label, values }[], area?, height?, format?`.
+- `BarChart`: the same without `area`, with `stacked?`.
+- `DonutChart`: `label, data: { label, value }[], caption?, format?`.
+- `ActivityCalendar`: `label, data: { date: "YYYY-MM-DD", count }[], unit?, end?, weeks?`.
+- `Sparkline`: `values, width?, height?`. `MiniBars`: `values, highlighted?, height?, tone?`. `ProgressRing`: `fraction` from 0 to 1. These three are decorative: put the number next to them.
+- `DitherImage`: `src, alt, settings?, cell?`; fills its positioned parent.
+
+```tsx
+// file: table.tsx
+import { useState } from "react";
+import {
+  Button,
+  Modal,
+  Pagination,
+  Panel,
+  usePagination,
+  VirtualTable,
+} from "suno-ui";
+
+const orders = Array.from({ length: 500 }, (_, i) => ({
+  id: i + 1,
+  sum: i * 10,
+}));
+
+export function OrdersTable() {
+  const pages = usePagination(orders, 25);
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <Panel title="Orders">
+      <VirtualTable
+        label="Orders"
+        items={pages.pageItems}
+        itemKey={(order) => order.id}
+        columns={2}
+        header={
+          <tr className="bg-paper text-muted">
+            <th className="w-20 py-1">ID</th>
+            <th>Sum</th>
+          </tr>
+        }
+        row={(order) => (
+          <>
+            <td>
+              <Button tone="secondary" onClick={() => setOpen(order.id)}>
+                {order.id}
+              </Button>
+            </td>
+            <td>{order.sum}</td>
+          </>
+        )}
+      />
+      <Pagination
+        page={pages.page}
+        pageSize={pages.pageSize}
+        total={pages.total}
+        onPageChange={pages.setPage}
+        onPageSizeChange={pages.setPageSize}
+      />
+      <Modal
+        open={open !== null}
+        title={`Order ${open}`}
+        onClose={() => setOpen(null)}
+      >
+        <p className="px-3 pb-3 text-xs">Details</p>
+      </Modal>
+    </Panel>
+  );
+}
+```
+
+## 7. Node editor
+
+A graph of typed nodes on top of React Flow, with undo, a palette, a minimap and shortcuts. It handles thousands of nodes:
+far from the screen they are not mounted, and below 40% zoom a large graph is drawn on a canvas.
+
+You describe kinds of nodes. The editor draws them, connects only ports of the same type, and refuses loops.
+
+```tsx
+// file: editor.tsx
+import { Hash, Sigma } from "lucide-react";
+import { Slider } from "suno-ui";
+import {
+  NodeControl,
+  NodeEditor,
+  NodeInput,
+  NodeOutput,
+  useNodeGraph,
+  type Graph,
+  type NodeBodyProps,
+  type NodeKind,
+  type PortTypes,
+} from "suno-ui/node-editor";
+
+const portTypes: PortTypes = { number: { label: "Number", color: "#4d8df6" } };
+
+function NumberBody({ data, update }: NodeBodyProps<{ value: number }>) {
+  return (
+    <>
+      <NodeControl>
+        <Slider
+          label="Value"
+          min={0}
+          max={100}
+          value={data.value}
+          onChange={(value) => update({ value })}
+        />
+      </NodeControl>
+      <NodeOutput port="out" />
+    </>
+  );
+}
+function SumBody() {
+  return (
+    <>
+      <NodeInput port="a" />
+      <NodeInput port="b" />
+      <NodeOutput port="out" />
+    </>
+  );
+}
+
+const out = { id: "out", label: "Number", type: "number" };
+const kinds: NodeKind[] = [
+  {
+    type: "number",
+    title: "Number",
+    group: "Sources",
+    icon: <Hash size={13} />,
+    inputs: [],
+    outputs: [out],
+    data: { value: 50 },
+    Body: NumberBody,
+  },
+  {
+    type: "sum",
+    title: "Sum",
+    group: "Math",
+    icon: <Sigma size={13} />,
+    inputs: [
+      { id: "a", label: "A", type: "number" },
+      { id: "b", label: "B", type: "number" },
+    ],
+    outputs: [out],
+    data: {},
+    Body: SumBody,
+  },
+];
+const initial: Graph = {
+  nodes: [
+    { id: "n1", type: "number", position: { x: 0, y: 0 }, data: { value: 20 } },
+    { id: "s1", type: "sum", position: { x: 320, y: 40 }, data: {} },
+  ],
+  edges: [
+    {
+      id: "e1",
+      source: "n1",
+      sourceHandle: "out",
+      target: "s1",
+      targetHandle: "a",
+    },
+  ],
+};
+
+export function Editor() {
+  const graph = useNodeGraph(initial, kinds);
+  return (
+    <div style={{ height: 480 }}>
+      <NodeEditor
+        label="Calculation"
+        graph={graph}
+        kinds={kinds}
+        portTypes={portTypes}
+      />
+    </div>
+  );
+}
+```
+
+- The parent of `NodeEditor` must have a height.
+- `kinds` and `portTypes` must keep their identity between renders. If titles are translated, build one array per locale and keep it.
+- A `Body` has to place every port of its kind with `NodeInput` and `NodeOutput`. `NodeInput` children are shown while the input has no wire.
+- Set `height` of a kind to its usual height if there are many nodes: it is used before a node is first shown.
+- The editor stores the graph but does not compute it. Read `graph.nodes` and `graph.edges` and evaluate them yourself; `demo/node-values.ts` is an incremental example.
+- `useNodeGraph` reads `initial` once. To load another graph, remount the component with a new `key`.
+
+## 8. Checklist for agents
+
+1. One copy of React, `suno-ui/styles.css` imported after `tailwindcss`, a `data-theme` element around everything.
+2. App strings go to `messages`, changes to the kit's strings go to `system`; both through `defineLocale()`.
+3. Do not edit files of the kit from an app. Compose components or pass props.
+4. Every icon-only control, chart and table gets a meaningful, translated `label`.
+5. When adding a component to the kit itself: take strings from `useLocale().system`, add them to both `src/i18n/en.ts` and `src/i18n/ru.ts`, format numbers and dates with `number` and `date`.

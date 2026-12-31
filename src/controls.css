@@ -1,0 +1,318 @@
+.suno-range {
+  display: block;
+  width: 100%;
+  height: 20px;
+  appearance: none;
+  cursor: pointer;
+  background: no-repeat center / 100% 5px;
+}
+.suno-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  background: var(--color-leaf);
+  border-radius: 50%;
+}
+.suno-range::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  background: var(--color-leaf);
+  border: 0;
+  border-radius: 50%;
+}
+.suno-range:active::-webkit-slider-thumb {
+  background: var(--color-leaf);
+  scale: 1.15;
+}
+.suno-select {
+  cursor: pointer;
+}
+@supports (appearance: base-select) {
+  .suno-select,
+  .suno-select::picker(select) {
+    appearance: base-select;
+  }
+  .suno-select {
+    align-items: center;
+    gap: 12px;
+  }
+  .suno-select::picker-icon {
+    color: var(--color-leaf);
+    transition: rotate 0.16s;
+  }
+  .suno-select:open::picker-icon {
+    rotate: 180deg;
+  }
+  .suno-select::picker(select) {
+    margin-block: 4px;
+    padding: 4px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font: inherit;
+    max-height: min(260px, 45vh);
+  }
+  .suno-select option {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 9px;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+  .suno-select option::checkmark {
+    order: 1;
+  }
+  .suno-select option:is(:hover, :focus-visible) {
+    background: var(--color-panel);
+  }
+  .suno-select option:checked {
+    background: var(--color-accent);
+    color: var(--color-forest);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .suno-select:open::picker(select) {
+      animation: picker-in 0.14s ease-out;
+    }
+    @keyframes picker-in {
+      from {
+        opacity: 0;
+        translate: 0 -4px;
+      }
+    }
+  }
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #050505;
+  --color-panel: #161616;
+  --color-ink: #f5f5f5;
+  --color-muted: #b1b1b1;
+  --color-line: #373737;
+  --color-leaf: var(--color-accent);
+  --button-face: #303030;
+  --button-glint: rgb(255 255 255 / 15%);
+}
+[data-theme="light"] {
+  color-scheme: light;
+}
+.suno-button {
+  --depth:
+    inset 0 1px 0 var(--button-glint, rgb(255 255 255 / 78%)),
+    inset 0 -1px 0 rgb(0 0 0 / 12%), 0 1px 1px rgb(0 0 0 / 15%);
+  background-image: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 7%),
+    transparent 46%,
+    rgb(0 0 0 / 4%)
+  );
+  box-shadow: var(--depth);
+}
+.suno-button[data-tone="secondary"] {
+  background-color: var(--button-face, #f7f7f7);
+}
+.suno-button[data-tone="primary"] {
+  --button-glint: rgb(255 255 255 / 55%);
+}
+.suno-button[data-tone="solid"] {
+  --button-glint: rgb(255 255 255 / 20%);
+}
+.suno-button:enabled:hover {
+  filter: brightness(1.05);
+}
+.suno-button:enabled:active {
+  --depth: inset 0 2px 3px rgb(0 0 0 / 22%);
+  translate: 0 1px;
+  filter: brightness(0.96);
+}
+.suno-button:focus-visible {
+  box-shadow:
+    var(--depth),
+    0 0 0 3px color-mix(in srgb, var(--color-leaf) 30%, transparent);
+}
+.suno-button:disabled {
+  background-image: none;
+  box-shadow: none;
+}
+.suno-modal {
+  opacity: 0;
+  transform: translateY(12px) scale(0.96);
+  filter: blur(5px);
+  transition:
+    opacity 0.17s,
+    transform 0.23s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.18s,
+    display 0.23s allow-discrete,
+    overlay 0.23s allow-discrete;
+}
+.suno-modal[open] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+:is(.suno-modal, .suno-expand)::backdrop {
+  background: transparent;
+  backdrop-filter: blur(0);
+  transition:
+    background 0.2s,
+    backdrop-filter 0.2s,
+    display 0.23s allow-discrete,
+    overlay 0.23s allow-discrete;
+}
+:is(.suno-modal, .suno-expand)[open]:not([data-closing])::backdrop {
+  background: rgb(0 0 0 / 58%);
+}
+/* Full-screen blur is the costliest effect here: the flat level only dims. */
+:is(.suno-modal, .suno-expand)[data-glass="blur"][open]:not(
+    [data-closing]
+  )::backdrop {
+  backdrop-filter: blur(8px) saturate(115%);
+}
+/* Kept light: a stronger blur would leave the lens nothing to bend. */
+:is(.suno-modal, .suno-expand)[data-glass="refract"][open]:not(
+    [data-closing]
+  )::backdrop {
+  backdrop-filter: blur(3px);
+}
+.suno-modal[data-glass="flat"],
+.suno-drawer[data-glass="flat"] {
+  filter: none;
+}
+@starting-style {
+  .suno-modal[open] {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+    filter: blur(5px);
+  }
+  :is(.suno-modal, .suno-expand)[data-glass][open]:not(
+      [data-closing]
+    )::backdrop {
+    background: transparent;
+    backdrop-filter: blur(0);
+  }
+  .suno-modal[data-glass="flat"][open],
+  .suno-drawer[data-glass="flat"][open] {
+    filter: none;
+  }
+}
+.suno-expandable {
+  transition: filter 0.15s;
+}
+.suno-expandable:hover {
+  filter: brightness(1.06);
+}
+.suno-expandable:has(:focus-visible) {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-leaf) 40%, transparent);
+}
+/* Its dialog has taken its place; opacity keeps it focusable for the way back. */
+.suno-expandable[data-expanded="true"] {
+  opacity: 0;
+}
+.suno-inspector {
+  width: clamp(280px, 25vw, 400px);
+  transition:
+    width 0.34s cubic-bezier(0.22, 0.8, 0.24, 1),
+    opacity 0.22s,
+    translate 0.3s,
+    filter 0.23s,
+    margin-left 0.34s;
+}
+.suno-inspector[data-expanded="true"] {
+  width: 46%;
+}
+.suno-inspector[data-closed="true"] {
+  width: 0;
+  margin-left: -4px;
+  opacity: 0;
+  translate: 24px 0;
+  filter: blur(6px);
+  pointer-events: none;
+}
+.suno-inspector-body {
+  min-width: min(280px, 100vw - 64px);
+}
+@media (width < 64rem) {
+  .suno-inspector,
+  .suno-inspector[data-expanded="true"],
+  .suno-inspector[data-closed="true"] {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    width: 100%;
+    margin-left: 0;
+  }
+  .suno-inspector:not([data-mobile="true"]) {
+    visibility: hidden;
+    opacity: 0;
+    translate: 100% 0;
+    filter: blur(5px);
+    transition:
+      visibility 0.32s,
+      opacity 0.28s,
+      translate 0.32s,
+      filter 0.24s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .suno-modal,
+  :is(.suno-modal, .suno-expand)::backdrop,
+  .suno-inspector,
+  .suno-inspector:not([data-mobile="true"]) {
+    transition: none;
+  }
+}
+.suno-drawer {
+  position: fixed;
+  inset: 8px 8px 8px auto;
+  margin: 0;
+  width: min(376px, calc(100vw - 24px));
+  height: auto;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  translate: calc(100% + 10px) 0;
+  opacity: 0;
+  filter: blur(5px);
+  transition:
+    translate 0.32s cubic-bezier(0.22, 0.82, 0.22, 1),
+    opacity 0.19s,
+    filter 0.23s,
+    display 0.32s allow-discrete,
+    overlay 0.32s allow-discrete;
+}
+.suno-drawer[open] {
+  display: flex;
+  flex-direction: column;
+  translate: 0;
+  opacity: 1;
+  filter: none;
+}
+.suno-drawer::backdrop {
+  background: transparent;
+  transition:
+    background 0.22s,
+    display 0.32s allow-discrete,
+    overlay 0.32s allow-discrete;
+}
+.suno-drawer[open]::backdrop {
+  background: rgb(0 0 0 / 26%);
+}
+@starting-style {
+  .suno-drawer[open]::backdrop {
+    background: transparent;
+  }
+
+  .suno-drawer[open] {
+    translate: calc(100% + 10px) 0;
+    opacity: 0;
+    filter: blur(5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .suno-drawer,
+  .suno-drawer::backdrop {
+    transition: none;
+  }
+}
