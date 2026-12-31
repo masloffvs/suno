@@ -33,6 +33,7 @@ import {
   LayoutGrid,
   LayoutDashboard,
   ListChecks,
+  Store,
   Settings,
   Blend,
   Droplet,
@@ -53,6 +54,7 @@ import { FeedbackPage } from "./FeedbackPage";
 import { WidgetsDemo } from "./WidgetsDemo";
 import { ListsDemo } from "./ListsDemo";
 import { SettingsDemo } from "./SettingsDemo";
+import { MarketDemo } from "./MarketDemo";
 import { Mark } from "./Mark";
 
 const NodePage = lazy(() => import("./NodePage"));
@@ -110,6 +112,11 @@ const pages = [
     icon: <Settings size={15} />,
   },
   {
+    id: "market",
+    group: "tools",
+    icon: <Store size={15} />,
+  },
+  {
     id: "shader",
     group: "tools",
     icon: <Blend size={15} />,
@@ -158,7 +165,8 @@ export function Demo() {
     page === "feedback" ||
     page === "widgets" ||
     page === "lists" ||
-    page === "settings";
+    page === "settings" ||
+    page === "market";
   const current = pages.find((item) => item.id === page)!;
   const links = pages.map((item) => ({
     ...item,
@@ -322,6 +330,7 @@ export function Demo() {
                       page !== "widgets" &&
                       page !== "lists" &&
                       page !== "settings" &&
+                      page !== "market" &&
                       page !== "nodes" && (
                         <CampaignDialog value={form} onSave={saveCampaign} />
                       )}
@@ -343,6 +352,8 @@ export function Demo() {
                           ? t.inspector.lists
                           : page === "settings"
                             ? t.inspector.settings
+                            : page === "market"
+                              ? t.inspector.market
                         : page === "shader"
                         ? t.inspector.shader
                         : page === "glass"
@@ -415,6 +426,15 @@ export function Demo() {
                         </p>
                       </div>
                     )}
+                    {page === "market" && (
+                      <div className="space-y-3 px-3 text-xs text-muted">
+                        <p>
+                          Без фильтров товары лежат полками по категориям, с
+                          фильтрами или поиском одной сеткой.
+                        </p>
+                        <p>Все продукты и продавцы выдуманы.</p>
+                      </div>
+                    )}
                     <div hidden={isReport || isTool}>
                       <CampaignPreview
                         value={form}
@@ -485,6 +505,7 @@ export function Demo() {
                 {page === "widgets" && <WidgetsDemo rows={rows} />}
                 {page === "lists" && <ListsDemo />}
                 {page === "settings" && <SettingsDemo />}
+                {page === "market" && <MarketDemo />}
                 {page === "glass" && <GlassPreview />}
                 {page === "nodes" && (
                   <div className="card-surface h-[calc(100dvh-84px)] min-h-96 overflow-hidden">

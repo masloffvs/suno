@@ -51,6 +51,16 @@ const system = {
     copyFailed: "Could not copy",
     typeToConfirm: (phrase: string) => `Type “${phrase}” to confirm`,
   },
+  market: {
+    filters: "Filters",
+    findFilter: "Find a filter",
+    reset: "Reset all",
+    remove: (value: string) => `Remove filter: ${value}`,
+    viewAll: (count: string) => `View all (${count})`,
+    previous: "Scroll back",
+    next: "Scroll forward",
+    back: "Back",
+  },
   report: {
     total: (value: string) => `Total: ${value}`,
     noData: "Nothing in this period",

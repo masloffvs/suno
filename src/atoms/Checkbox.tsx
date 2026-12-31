@@ -1,6 +1,8 @@
 import { Check, Minus } from "lucide-react";
 
 type Props = {
+  /** For a visible `<label htmlFor>` next to the box. */
+  id?: string;
   label: string;
   checked: boolean;
   mixed?: boolean;
@@ -10,6 +12,7 @@ type Props = {
   onChange: (checked: boolean, shift: boolean) => void;
 };
 export function Checkbox({
+  id,
   label,
   checked,
   mixed = false,
@@ -21,6 +24,7 @@ export function Checkbox({
   return (
     <label className="relative inline-grid size-5 place-items-center align-middle">
       <input
+        id={id}
         type="checkbox"
         aria-label={label}
         checked={checked}

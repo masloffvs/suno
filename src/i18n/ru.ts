@@ -50,6 +50,16 @@ const system: SystemMessages = {
     copyFailed: "Не удалось скопировать",
     typeToConfirm: (phrase) => `Введите «${phrase}», чтобы подтвердить`,
   },
+  market: {
+    filters: "Фильтры",
+    findFilter: "Найти фильтр",
+    reset: "Сбросить всё",
+    remove: (value) => `Убрать фильтр: ${value}`,
+    viewAll: (count) => `Все (${count})`,
+    previous: "Назад по списку",
+    next: "Дальше по списку",
+    back: "Назад",
+  },
   report: {
     total: (value) => `Всего: ${value}`,
     noData: "За этот период ничего",
