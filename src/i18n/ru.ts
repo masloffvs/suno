@@ -36,6 +36,19 @@ const system: SystemMessages = {
     position: (column, row, width, height) =>
       `Колонка ${column}, строка ${row}, размер ${width} на ${height}`,
   },
+  report: {
+    total: (value) => `Всего: ${value}`,
+    noData: "За этот период ничего",
+  },
+  storage: {
+    used: "Занято",
+    free: "Свободно",
+    parts: "Чем занято",
+    disks: "Диски",
+    other: "Остальное",
+    ofTotal: (total) => `из ${total}`,
+    freeOf: (free, total) => `свободно ${free} из ${total}`,
+  },
   accent: { label: "Цвет акцента" },
   menu: { busy: (label) => `${label}: выполняется` },
   password: { show: "Показать пароль", hide: "Скрыть пароль" },

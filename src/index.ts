@@ -38,6 +38,15 @@ export * from "./atoms/ThemeToggle";
 export * from "./templates/AppLayout";
 export * from "./templates/WorkspaceStack";
 export * from "./templates/WidgetLayout";
+export * from "./molecules/Stats";
+export * from "./molecules/Meters";
+export * from "./molecules/ShareBar";
+export * from "./molecules/Section";
+export * from "./molecules/Filters";
+export * from "./molecules/PagedTable";
+export * from "./widgets/ActivityWidget";
+export * from "./widgets/StorageWidget";
+export * from "./widgets/format-bytes";
 
 export * from "./molecules/LoadingPage";
 export * from "./molecules/Modal";

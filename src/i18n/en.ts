@@ -37,6 +37,19 @@ const system = {
     position: (column: number, row: number, width: number, height: number) =>
       `Column ${column}, row ${row}, size ${width} by ${height}`,
   },
+  report: {
+    total: (value: string) => `Total: ${value}`,
+    noData: "Nothing in this period",
+  },
+  storage: {
+    used: "Used",
+    free: "Free",
+    parts: "What takes up space",
+    disks: "Disks",
+    other: "Everything else",
+    ofTotal: (total: string) => `of ${total}`,
+    freeOf: (free: string, total: string) => `${free} free of ${total}`,
+  },
   accent: { label: "Accent colour" },
   menu: { busy: (label: string) => `${label}: in progress` },
   password: { show: "Show password", hide: "Hide password" },

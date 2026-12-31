@@ -13,20 +13,23 @@ import {
   type WidgetPosition,
 } from "../src";
 import type { Row } from "./rows";
+import { useReportWidgets } from "./report-widgets";
 
 const days = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
 const visits = [420, 510, 480, 640, 720, 560, 610];
 const orders = [180, 240, 210, 320, 380, 260, 290];
 
 const initial: WidgetPosition[] = [
-  { id: "total", x: 0, y: 0, w: 4, h: 2 },
-  { id: "traffic", x: 4, y: 0, w: 8, h: 4 },
-  { id: "top", x: 0, y: 2, w: 4, h: 4 },
-  { id: "spend", x: 4, y: 4, w: 4, h: 4 },
-  { id: "channels", x: 8, y: 4, w: 4, h: 4 },
+  { id: "activity", x: 0, y: 0, w: 6, h: 8 },
+  { id: "storage", x: 6, y: 0, w: 6, h: 8 },
+  { id: "total", x: 0, y: 8, w: 4, h: 2 },
+  { id: "traffic", x: 4, y: 8, w: 8, h: 4 },
+  { id: "top", x: 0, y: 10, w: 4, h: 4 },
+  { id: "spend", x: 4, y: 12, w: 4, h: 4 },
+  { id: "channels", x: 8, y: 12, w: 4, h: 4 },
 ];
 
-const key = "suno.widgets";
+const key = "suno.widgets.2";
 function stored(): WidgetPosition[] {
   try {
     const value = JSON.parse(localStorage.getItem(key) ?? "null");
@@ -50,7 +53,9 @@ export function WidgetsDemo({ rows }: { rows: Row[] }) {
 
   const total = rows.reduce((sum, row) => sum + row.clicks, 0);
   const top = [...rows].sort((a, b) => b.clicks - a.clicks);
+  const reports = useReportWidgets();
   const widgets: Widget[] = [
+    ...reports,
     {
       id: "total",
       title: "Всего кликов",
