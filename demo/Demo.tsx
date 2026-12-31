@@ -45,6 +45,18 @@ import {
   Workflow,
   FolderTree,
   MessageSquareWarning,
+  DatabaseZap,
+  ListFilter,
+  CalendarSync,
+  UsersRound,
+  HeartPulse,
+  CommandIcon,
+  PlugZap,
+  ScrollText,
+  SquareTerminal,
+  BellRing,
+  Inbox,
+  CalendarRange,
 } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { CampaignForm } from "./CampaignForm";
@@ -60,6 +72,7 @@ import { SettingsDemo } from "./SettingsDemo";
 import { MarketDemo } from "./MarketDemo";
 import { SchemaDemo } from "./SchemaDemo";
 import { DriversDemo } from "./DriversDemo";
+import { kitPages, isKitPage } from "./kitPages";
 import { Mark } from "./Mark";
 
 const NodePage = lazy(() => import("./NodePage"));
@@ -132,6 +145,66 @@ const pages = [
     icon: <Database size={15} />,
   },
   {
+    id: "connection",
+    group: "tools",
+    icon: <PlugZap size={15} />,
+  },
+  {
+    id: "logs",
+    group: "tools",
+    icon: <ScrollText size={15} />,
+  },
+  {
+    id: "query",
+    group: "tools",
+    icon: <SquareTerminal size={15} />,
+  },
+  {
+    id: "toast",
+    group: "tools",
+    icon: <BellRing size={15} />,
+  },
+  {
+    id: "empty",
+    group: "tools",
+    icon: <Inbox size={15} />,
+  },
+  {
+    id: "daterange",
+    group: "tools",
+    icon: <CalendarRange size={15} />,
+  },
+  {
+    id: "database",
+    group: "tools",
+    icon: <DatabaseZap size={15} />,
+  },
+  {
+    id: "filters",
+    group: "tools",
+    icon: <ListFilter size={15} />,
+  },
+  {
+    id: "schedule",
+    group: "tools",
+    icon: <CalendarSync size={15} />,
+  },
+  {
+    id: "access",
+    group: "tools",
+    icon: <UsersRound size={15} />,
+  },
+  {
+    id: "health",
+    group: "tools",
+    icon: <HeartPulse size={15} />,
+  },
+  {
+    id: "palette",
+    group: "tools",
+    icon: <CommandIcon size={15} />,
+  },
+  {
     id: "shader",
     group: "tools",
     icon: <Blend size={15} />,
@@ -171,6 +244,7 @@ export function Demo() {
   const [nodeCount, setNodeCount] = useState(6);
   const [page, setPage] = useState(currentPage);
   const [previous, setPrevious] = useState<Page>("all");
+  const kit = isKitPage(page) ? kitPages[page] : undefined;
   const isReport =
     page === "charts" || page === "traffic" || page === "ranking";
   const isTool =
@@ -183,7 +257,8 @@ export function Demo() {
     page === "settings" ||
     page === "market" ||
     page === "schema" ||
-    page === "drivers";
+    page === "drivers" ||
+    kit !== undefined;
   const current = pages.find((item) => item.id === page)!;
   const links = pages.map((item) => ({
     ...item,
@@ -350,6 +425,7 @@ export function Demo() {
                       page !== "market" &&
                       page !== "schema" &&
                       page !== "drivers" &&
+                      !kit &&
                       page !== "nodes" && (
                         <CampaignDialog value={form} onSave={saveCampaign} />
                       )}
@@ -361,7 +437,9 @@ export function Demo() {
                   </>
                 }
                 inspectorTitle={
-                  isReport
+                  isKitPage(page)
+                    ? t.inspector[page]
+                    :                   isReport
                     ? t.inspector.report
                     : page === "feedback"
                       ? t.inspector.feedback
@@ -466,7 +544,15 @@ export function Demo() {
                         </p>
                       </div>
                     )}
-                    {(page === "drivers" || page === "schema") && (
+                    {kit && (
+                      <div className="space-y-3 px-3 text-xs text-muted">
+                        <p>{kit.about[locale.code === "en" ? "en" : "ru"]}</p>
+                      </div>
+                    )}
+                    {(page === "drivers" ||
+                      page === "schema" ||
+                      page === "connection" ||
+                      page === "health") && (
                       <div className="px-3 pt-3">
                         <DriverCredits />
                       </div>
@@ -544,6 +630,7 @@ export function Demo() {
                 {page === "market" && <MarketDemo />}
                 {page === "schema" && <SchemaDemo />}
                 {page === "drivers" && <DriversDemo />}
+                {kit && <kit.Demo />}
                 {page === "glass" && <GlassPreview />}
                 {page === "nodes" && (
                   <div className="card-surface h-[calc(100dvh-84px)] min-h-96 overflow-hidden">

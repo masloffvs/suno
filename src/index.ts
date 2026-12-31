@@ -98,4 +98,35 @@ export * from "./molecules/Pagination";
 export * from "./molecules/SelectionBar";
 export * from "./molecules/Tree";
 
+export * from "./molecules/connection";
+export * from "./molecules/ConnectionForm";
+export * from "./molecules/log";
+export * from "./molecules/LogViewer";
+export * from "./hooks/use-log-filter";
+export * from "./molecules/query";
+export * from "./molecules/QueryResultTable";
+export * from "./molecules/QueryHistory";
+export * from "./templates/QueryEditor";
+export * from "./molecules/Toast";
+export * from "./molecules/EmptyState";
+export * from "./molecules/date-range";
+export * from "./molecules/DateRangePicker";
+
+export * from "./templates/DatabaseExplorer";
+export * from "./molecules/table-filter";
+export * from "./molecules/FilterBuilder";
+export * from "./molecules/schedule";
+export * from "./molecules/job-run";
+export * from "./molecules/SchedulePicker";
+export * from "./molecules/JobRuns";
+export * from "./molecules/ApiKeys";
+export * from "./molecules/Members";
+export * from "./molecules/health";
+export * from "./molecules/HealthStatus";
+export * from "./molecules/UptimeStrip";
+export * from "./molecules/HealthCard";
+export * from "./molecules/HealthList";
+export * from "./molecules/command-search";
+export * from "./molecules/CommandPalette";
+
 export * from "./i18n";
