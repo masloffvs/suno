@@ -8,6 +8,8 @@ export type Column<T> = Sortable<T> & {
   cell: (item: T) => ReactNode;
   /** In pixels. Columns without it share the space that is left. */
   width?: number;
+  /** Where not all columns fit, those with less of it are left out first. */
+  priority?: number;
   /** "end" suits numbers. */
   align?: "start" | "end";
 };

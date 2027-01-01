@@ -32,7 +32,10 @@ export type Widget = WidgetLimits & {
   icon?: ReactNode;
   /** Controls in the header, such as a menu. */
   actions?: ReactNode;
-  /** A function gets the room there is, to draw a chart of the right height. */
+  /**
+   * A function gets the room there is, to show what fits in it rather than
+   * scroll: a chart of the right height, fewer rows, or only the main figure.
+   */
   content: ReactNode | ((box: WidgetBox) => ReactNode);
 };
 
@@ -317,12 +320,13 @@ export function WidgetLayout({
           {widgets.map((widget) => {
             const item = positions.get(widget.id)!;
             const active = drag?.id === widget.id;
-            const box = rect(item);
+            // While resizing, the content follows the edge, not the cells.
+            const box = active ? drag.box : rect(item);
             return (
               <Card
                 key={widget.id}
                 widget={widget}
-                style={active ? drag.box : box}
+                style={box}
                 active={active}
                 editable={editable}
                 width={box.width - PADDING * 2}
@@ -416,7 +420,8 @@ function Card({
             <GripVertical size={14} />
           </button>
         )}
-        {widget.icon}
+        {/* A narrow header has room for the title or the icon. */}
+        {width >= 150 && widget.icon}
         <h2
           id={titleId}
           className="mr-auto min-w-0 truncate text-[13px] font-semibold"

@@ -35,6 +35,7 @@ const system: SystemMessages = {
     help: "Потяните или используйте стрелки.",
     position: (column, row, width, height) =>
       `Колонка ${column}, строка ${row}, размер ${width} на ${height}`,
+    more: (count) => `Ещё ${count}`,
   },
   actions: { more: "Ещё действия" },
   settings: {

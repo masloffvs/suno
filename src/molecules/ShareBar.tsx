@@ -16,11 +16,14 @@ export function ShareBar({
   items,
   total,
   empty,
+  legend = Infinity,
 }: {
   items: readonly Share[];
   total: number;
   /** Names the part of the bar left unfilled, such as free space. */
   empty?: { label: string; text: string };
+  /** How many lines the legend may have; the largest parts get them. */
+  legend?: number;
 }) {
   const parts = items
     .filter((item) => item.value > 0)
@@ -29,6 +32,11 @@ export function ShareBar({
       color: item.color ?? seriesColor(i, items.length),
     }));
   const line = "flex min-w-0 items-center gap-2";
+  const all = parts.length + (empty ? 1 : 0);
+  const listed =
+    all <= legend
+      ? parts
+      : [...parts].sort((a, b) => b.value - a.value).slice(0, legend);
   return (
     <div className="text-xs">
       {/* The legend says all of it in words. */}
@@ -48,8 +56,9 @@ export function ShareBar({
           />
         ))}
       </div>
+      {legend > 0 && (
       <ul className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-x-5 gap-y-1">
-        {parts.map((part) => (
+        {listed.map((part) => (
           <li key={part.label} className={line}>
             <span
               aria-hidden="true"
@@ -62,7 +71,7 @@ export function ShareBar({
             </span>
           </li>
         ))}
-        {empty && (
+        {empty && all <= legend && (
           <li className={line}>
             <span
               aria-hidden="true"
@@ -75,6 +84,7 @@ export function ShareBar({
           </li>
         )}
       </ul>
+      )}
     </div>
   );
 }

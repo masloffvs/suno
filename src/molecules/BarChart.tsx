@@ -76,7 +76,8 @@ export function BarChart({
     .domain([frame.low, frame.high])
     .range([height - BOTTOM, TOP]);
   const ticks = scale
-    .ticks(4)
+    // A low chart has room for fewer gridlines.
+    .ticks(height < 140 ? 2 : 4)
     .filter((tick) => tick <= frame.high * 1.001);
   const inner = Math.max(0, width - LEFT - RIGHT);
   const band = inner / Math.max(1, labels.length);

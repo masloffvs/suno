@@ -36,6 +36,8 @@ const system = {
     help: "Drag, or use the arrow keys.",
     position: (column: number, row: number, width: number, height: number) =>
       `Column ${column}, row ${row}, size ${width} by ${height}`,
+    /** What a list leaves out for lack of room. */
+    more: (count: string) => `${count} more`,
   },
   actions: { more: "More actions" },
   settings: {

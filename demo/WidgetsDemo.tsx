@@ -5,6 +5,7 @@ import {
   BarChart,
   Button,
   DonutChart,
+  FitList,
   LineChart,
   Sparkline,
   Switch,
@@ -61,20 +62,38 @@ export function WidgetsDemo({ rows }: { rows: Row[] }) {
       title: "Всего кликов",
       icon: <ChartNoAxesColumn size={14} />,
       minSize: { w: 2, h: 2 },
-      content: ({ width }) => (
-        <div className="flex items-end justify-between gap-2">
-          <p className="text-3xl leading-none font-medium tabular-nums">
-            {total.toLocaleString("ru-RU")}
-          </p>
-          {width > 180 && <Sparkline values={visits} width={90} height={32} />}
-        </div>
-      ),
+      content: ({ width, height }) => {
+        // A tall widget gives the trend a line of its own.
+        const tall = height >= 140;
+        const size = Math.round(
+          Math.max(24, Math.min(64, width / 5, height * 0.4)),
+        );
+        return (
+          <div
+            className={`flex h-full overflow-hidden ${tall ? "flex-col justify-between" : "items-center justify-between gap-2"}`}
+          >
+            <p
+              className="leading-none font-medium tabular-nums"
+              style={{ fontSize: size }}
+            >
+              {total.toLocaleString("ru-RU")}
+            </p>
+            {(tall || width > 180) && (
+              <Sparkline
+                values={visits}
+                width={tall ? width : 90}
+                height={tall ? Math.min(160, height - size - 12) : 32}
+              />
+            )}
+          </div>
+        );
+      },
     },
     {
       id: "traffic",
       title: "Посещения и заказы",
       icon: <ChartLine size={14} />,
-      minSize: { w: 4, h: 3 },
+      minSize: { w: 3, h: 2 },
       content: ({ height }) => (
         <LineChart
           label="Посещения и заказы по дням"
@@ -92,25 +111,25 @@ export function WidgetsDemo({ rows }: { rows: Row[] }) {
       id: "top",
       title: "Лидеры",
       icon: <ListOrdered size={14} />,
-      minSize: { w: 3, h: 2 },
-      content: (
-        <ol className="space-y-1.5 text-xs">
-          {top.map((row) => (
-            <li key={row.id} className="flex justify-between gap-3">
-              <span className="truncate">{row.name}</span>
+      minSize: { w: 2, h: 2 },
+      content: ({ height }) => (
+        <FitList items={top} itemKey={(row) => row.id} height={height}>
+          {(row) => (
+            <>
+              <span className="mr-auto truncate pr-3">{row.name}</span>
               <b className="tabular-nums">
                 {row.clicks.toLocaleString("ru-RU")}
               </b>
-            </li>
-          ))}
-        </ol>
+            </>
+          )}
+        </FitList>
       ),
     },
     {
       id: "spend",
       title: "Расходы",
       icon: <Wallet size={14} />,
-      minSize: { w: 3, h: 3 },
+      minSize: { w: 2, h: 2 },
       content: ({ height }) => (
         <BarChart
           label="Расходы по дням"
@@ -123,8 +142,8 @@ export function WidgetsDemo({ rows }: { rows: Row[] }) {
     {
       id: "channels",
       title: "Каналы",
-      minSize: { w: 3, h: 3 },
-      content: (
+      minSize: { w: 2, h: 2 },
+      content: (box) => (
         <DonutChart
           label="Клики по каналам"
           data={[
@@ -132,6 +151,7 @@ export function WidgetsDemo({ rows }: { rows: Row[] }) {
             { label: "Соцсети", value: 320 },
             { label: "Письма", value: 180 },
           ]}
+          fit={box}
         />
       ),
     },

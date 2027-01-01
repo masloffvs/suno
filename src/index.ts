@@ -38,6 +38,8 @@ export * from "./atoms/ThemeToggle";
 export * from "./templates/AppLayout";
 export * from "./templates/WorkspaceStack";
 export * from "./templates/WidgetLayout";
+export * from "./molecules/FitList";
+export * from "./molecules/fit";
 export * from "./molecules/Stats";
 export * from "./molecules/Meters";
 export * from "./molecules/ShareBar";

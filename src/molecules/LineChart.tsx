@@ -88,7 +88,8 @@ export function LineChart({
   // Gridlines of the new scale, each shown once the moving axis reaches it.
   const slack = (frame.high - frame.low) / 1000;
   const ticks = scale
-    .ticks(4)
+    // A low chart has room for fewer gridlines.
+    .ticks(height < 140 ? 2 : 4)
     .filter(
       (tick) => tick >= frame.low - slack && tick <= frame.high + slack,
     );

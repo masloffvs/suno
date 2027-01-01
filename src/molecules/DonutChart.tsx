@@ -1,6 +1,7 @@
 import { arc, pie } from "d3-shape";
 import { useState } from "react";
 import { seriesColor } from "./chart";
+import { fitRows, type Fit } from "./fit";
 import { lerp, useTween, type Between } from "../hooks/use-tween";
 import { useLocale } from "../i18n";
 
@@ -29,18 +30,44 @@ const betweenParts: Between<Part[]> = (from, to) => {
       }));
 };
 
+const ROW = 24;
+
+/** The size of the ring, and where the legend goes and how long it may be. */
+function place(fit: Fit | undefined, count: number) {
+  if (!fit) return { size: 160, side: false, rows: count };
+  const { width, height } = fit;
+  // Below the ring while all of the legend fits there.
+  const under = Math.min(160, width, height - count * ROW - 12);
+  if (width < 360 && under >= 110)
+    return { size: under, side: false, rows: count };
+  const beside = Math.min(160, height, Math.floor(width * 0.45));
+  if (width >= 220 && beside >= 64)
+    return { size: beside, side: true, rows: Math.floor(height / ROW) };
+  return {
+    size: Math.max(48, Math.min(160, width, height)),
+    side: false,
+    rows: 0,
+  };
+}
+
 /** Parts of one whole. Past six parts the tail is folded into one. */
 export function DonutChart({
   data,
   label,
   caption,
   format,
+  fit,
 }: {
   data: DonutSlice[];
   /** Accessible name of the chart. */
   label: string;
   caption?: string;
   format?: (value: number) => string;
+  /**
+   * The room there is: the ring shrinks to it and the legend stands beside,
+   * below or not at all.
+   */
+  fit?: Fit;
 }) {
   const [hovered, setHovered] = useState<number | null>(null);
   const { system, number } = useLocale();
@@ -72,13 +99,21 @@ export function DonutChart({
     .sort(null)
     .padAngle(shown.filter((d) => d.value > 0).length > 1 ? 0.03 : 0)(shown);
   const ring = arc().innerRadius(56).cornerRadius(3);
+  const { size, side, rows } = place(fit, slices.length);
+  const listed = slices.slice(0, fitRows(slices.length, rows * ROW, ROW, ROW));
 
   return (
-    <div className="flex flex-wrap items-center justify-center gap-4">
-      <div className="relative size-40 shrink-0">
+    <div
+      className={
+        !fit
+          ? "flex flex-wrap items-center justify-center gap-4"
+          : `flex h-full items-center justify-center overflow-hidden ${side ? "gap-4" : "flex-col gap-3"}`
+      }
+    >
+      <div className="relative shrink-0" style={{ width: size, height: size }}>
         <svg
-          width={160}
-          height={160}
+          width={size}
+          height={size}
           viewBox="-80 -80 160 160"
           role="img"
           aria-label={label}
@@ -110,19 +145,28 @@ export function DonutChart({
             />
           ))}
         </svg>
-        <div className="pointer-events-none absolute inset-0 grid place-content-center px-8 text-center">
-          <b className="text-xl leading-tight font-medium">
+        <div
+          className={`pointer-events-none absolute inset-0 grid place-content-center text-center ${size < 130 ? "px-4" : "px-8"}`}
+        >
+          <b
+            className={`leading-tight font-medium ${size < 110 ? "text-sm" : "text-xl"}`}
+          >
             {print(active === null ? total : slices[active].value)}
           </b>
-          <span className="truncate text-xs text-muted">
-            {active === null
-              ? (caption ?? system.chart.total)
-              : slices[active].label}
-          </span>
+          {size >= 90 && (
+            <span className="truncate text-xs text-muted">
+              {active === null
+                ? (caption ?? system.chart.total)
+                : slices[active].label}
+            </span>
+          )}
         </div>
       </div>
-      <ul className="min-w-44 flex-1 text-xs">
-        {slices.map((slice, i) => (
+      {rows > 0 && (
+      <ul
+        className={`text-xs ${!fit ? "min-w-44 flex-1" : side ? "min-w-0 flex-1" : "w-full"}`}
+      >
+        {listed.map((slice, i) => (
           <li key={slice.label}>
             <button
               type="button"
@@ -138,13 +182,24 @@ export function DonutChart({
               />
               <span className="mr-auto truncate">{slice.label}</span>
               <b className="tabular-nums">{print(slice.value)}</b>
-              <span className="w-9 text-right text-muted tabular-nums">
-                {number(total ? slice.value / total : 0, { style: "percent" })}
-              </span>
+              {/* In a narrow legend the ring itself says the share. */}
+              {(!fit || fit.width - (side ? size + 16 : 0) >= 180) && (
+                <span className="w-9 text-right text-muted tabular-nums">
+                  {number(total ? slice.value / total : 0, {
+                    style: "percent",
+                  })}
+                </span>
+              )}
             </button>
           </li>
         ))}
+        {listed.length < slices.length && (
+          <li className="px-2 py-1 text-muted">
+            {system.widgets.more(number(slices.length - listed.length))}
+          </li>
+        )}
       </ul>
+      )}
     </div>
   );
 }

@@ -20,6 +20,7 @@ export function Pagination({
   sizes = [10, 25, 50],
   onPageChange,
   onPageSizeChange,
+  compact,
 }: {
   page: number;
   pageSize: number;
@@ -27,6 +28,8 @@ export function Pagination({
   sizes?: number[];
   onPageChange: (page: number) => void;
   onPageSizeChange?: (size: number) => void;
+  /** Only the arrows, for a narrow place. */
+  compact?: boolean;
 }) {
   const count = Math.max(1, Math.ceil(total / pageSize));
   const { system, number } = useLocale();
@@ -64,7 +67,7 @@ export function Pagination({
         >
           <ChevronLeft size={14} />
         </IconButton>
-        {pageList(page, count).map((item, index) =>
+        {(compact ? [] : pageList(page, count)).map((item, index) =>
           item === null ? (
             <span key={"gap" + index} className="w-6 text-center text-muted">
               …

@@ -19,18 +19,21 @@ const writtenColumns: Column<Written>[] = [
   {
     id: "project",
     title: "Проект",
+    priority: -1,
     sortBy: (r) => r.project,
     cell: (r) => r.project,
   },
   {
     id: "table",
     title: "Таблица",
+    priority: 1,
     sortBy: (r) => r.table,
     cell: (r) => r.table,
   },
   {
     id: "written",
     title: "Записано",
+    priority: 1,
     width: 100,
     align: "end",
     sortBy: (r) => r.written,
@@ -41,6 +44,7 @@ const storedColumns: Column<Stored>[] = [
   {
     id: "project",
     title: "Проект",
+    priority: -1,
     width: 100,
     sortBy: (r) => r.project,
     cell: (r) => r.project,
@@ -48,6 +52,7 @@ const storedColumns: Column<Stored>[] = [
   {
     id: "table",
     title: "Таблица",
+    priority: 1,
     sortBy: (r) => r.table,
     cell: (r) => r.table,
   },
@@ -62,6 +67,7 @@ const storedColumns: Column<Stored>[] = [
   {
     id: "bytes",
     title: "Объём",
+    priority: 1,
     width: 90,
     align: "end",
     sortBy: (r) => r.bytes,
