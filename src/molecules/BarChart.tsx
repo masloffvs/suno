@@ -6,7 +6,7 @@ import {
   ChartTooltip,
   TooltipRow,
   formatTick,
-  seriesColor,
+  colorAt,
   useActiveIndex,
   useWidth,
   type ChartSeries,
@@ -174,7 +174,7 @@ export function BarChart({
                               size - gap,
                               stacked && s !== top ? 0 : 4,
                             )}
-                            fill={seriesColor(s, frame.names.length)}
+                            fill={colorAt(series, s)}
                           />
                         );
                       })}
@@ -203,7 +203,7 @@ export function BarChart({
             {series.map((item, s) => (
               <TooltipRow
                 key={item.label}
-                color={seriesColor(s, series.length)}
+                color={colorAt(series, s)}
                 label={item.label}
                 value={print(value(s, active))}
               />

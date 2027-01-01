@@ -322,7 +322,7 @@ Data:
 
 Charts (numbers follow the locale unless you pass `format`):
 
-- `LineChart`: `label, labels: string[], series: { label, values }[], area?, height?, format?`.
+- `LineChart`: `label, labels: string[], series: { label, values, color? }[], area?, height?, format?`. `color` is any CSS color, for a series that has a color of its own in the app; without it a slot of the palette.
 - `BarChart`: the same without `area`, with `stacked?`.
 - `DonutChart`: `label, data: { label, value }[], caption?, format?`.
 - `ActivityCalendar`: `label, data: { date: "YYYY-MM-DD", count }[], unit?, end?, weeks?`.

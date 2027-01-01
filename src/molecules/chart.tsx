@@ -8,13 +8,22 @@ import {
 
 import type { Locale } from "../i18n";
 
-export type ChartSeries = { label: string; values: number[] };
+export type ChartSeries = {
+  label: string;
+  values: number[];
+  /** Its own color, for things the app colors itself; by default a slot of the palette. */
+  color?: string;
+};
 
 /** A lone series follows the accent; several take fixed, colour-blind-safe slots. */
 export function seriesColor(index: number, count: number) {
   if (count < 2) return "var(--color-leaf)";
   return index < 6 ? `var(--chart-${index + 1})` : "var(--color-muted)";
 }
+
+/** The color of one series of a chart: its own, or the slot it stands in. */
+export const colorAt = (series: readonly ChartSeries[], index: number) =>
+  series[index]?.color ?? seriesColor(index, series.length);
 
 export function formatTick(value: number, max: number, { number }: Locale) {
   return number(value, max >= 10000 ? { notation: "compact" } : undefined);
@@ -109,7 +118,7 @@ export function ChartLegend({
         <li key={item.label} className="flex items-center gap-1.5">
           <span
             className={line ? "h-0.5 w-3 rounded-full" : "size-2 rounded-sm"}
-            style={{ background: seriesColor(i, series.length) }}
+            style={{ background: colorAt(series, i) }}
           />
           {item.label}
         </li>

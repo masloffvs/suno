@@ -7,7 +7,7 @@ import {
   ChartTooltip,
   TooltipRow,
   formatTick,
-  seriesColor,
+  colorAt,
   useActiveIndex,
   useWidth,
   type ChartSeries,
@@ -184,7 +184,7 @@ export function LineChart({
                 />
               )}
               {frame.names.map((name, s) => {
-                const color = seriesColor(s, frame.names.length);
+                const color = colorAt(series, s);
                 const shape = lineShape<SeriesPoint>()
                   .defined((p) => Number.isFinite(p.values[s]))
                   .x((p) => across(p.u))
@@ -238,7 +238,7 @@ export function LineChart({
             {series.map((item, s) => (
               <TooltipRow
                 key={item.label}
-                color={seriesColor(s, series.length)}
+                color={colorAt(series, s)}
                 label={item.label}
                 value={
                   Number.isFinite(item.values[active])
