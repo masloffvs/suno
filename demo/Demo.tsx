@@ -1,5 +1,5 @@
 import { AuthPage } from "./AuthPage";
-import { LogIn } from "lucide-react";
+import { LogIn, Network, ShieldHalf, Waypoints } from "lucide-react";
 import { CampaignDialog } from "./CampaignDialog";
 import { Report } from "./Report";
 import { ChartLine, ChartNoAxesColumn, Grid3X3 } from "lucide-react";
@@ -198,6 +198,21 @@ const pages = [
     id: "health",
     group: "tools",
     icon: <HeartPulse size={15} />,
+  },
+  {
+    id: "proxy",
+    group: "tools",
+    icon: <Network size={15} />,
+  },
+  {
+    id: "reverse",
+    group: "tools",
+    icon: <Waypoints size={15} />,
+  },
+  {
+    id: "firewall",
+    group: "tools",
+    icon: <ShieldHalf size={15} />,
   },
   {
     id: "palette",

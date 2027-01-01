@@ -10,9 +10,33 @@ import { ScheduleDemo } from "./ScheduleDemo";
 import { AccessDemo } from "./AccessDemo";
 import { HealthStatusDemo } from "./HealthStatusDemo";
 import { CommandPaletteDemo } from "./CommandPaletteDemo";
+import { ProxyDemo } from "./ProxyDemo";
+import { FirewallDemo } from "./FirewallDemo";
+import { ReverseProxyDemo } from "./ReverseProxyDemo";
 
 /** The demo pages that are only an example and a short note about it. */
 export const kitPages = {
+  firewall: {
+    Demo: FirewallDemo,
+    about: {
+      ru: "Здесь ничего не фильтруется: правила применяет ваш сервер, и он же должен сам вернуть старые, если подтверждение не пришло. Перетащите правило или выключите SSH из офиса и посмотрите, что скажет страница.",
+      en: "Nothing is filtered here: your server applies the rules, and it must restore the old ones by itself when no confirmation comes. Drag a rule, or switch off the office SSH rule and see what the page says.",
+    },
+  },
+  proxy: {
+    Demo: ProxyDemo,
+    about: {
+      ru: "Прокси и проверка здесь выдуманные: настоящую делает бэкенд, из браузера подключиться через произвольный прокси нельзя. Пароли в таблице не показываются, но копируются.",
+      en: "The proxies and the check are made up: your backend does the real one, a browser cannot connect through an arbitrary proxy. Passwords are not drawn in the table but are copied.",
+    },
+  },
+  reverse: {
+    Demo: ReverseProxyDemo,
+    about: {
+      ru: "Маршруты, серверы, лимиты и сертификаты. Компоненты ничего не настраивают сами: изменения приходят вам, а в nginx или Traefik их пишет бэкенд.",
+      en: "Routes, backends, limits and certificates. The components configure nothing by themselves: the changes come to you and your backend writes them to nginx or Traefik.",
+    },
+  },
   connection: {
     Demo: ConnectionFormDemo,
     about: {

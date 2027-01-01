@@ -330,6 +330,35 @@ Charts (numbers follow the locale unless you pass `format`):
 
 Charts move to new data by themselves: just pass the new arrays. Points are matched by their labels, so keep labels stable and distinct enough (a time, a date). A window that slid scrolls, appended points come in from the edge, new columns and slices grow from zero, the scale eases with them. Nothing moves under reduced motion or past 3000 values in one chart.
 
+Proxies (all presentational: your server does the connecting, checking and configuring):
+
+- `parseProxy(line, fallback?)`, `parseProxyList(text, fallback?, existing?)`, `formatProxy(proxy, "url" | "hostFirst" | "userFirst" | "curl")`, `proxyKey(proxy)`. Types `ProxyEndpoint`, `ProxyServer` (endpoint plus `id, state, country?, latencyMs?, checkedAt?, externalIp?, anonymity?, error?`).
+- `ProxyImport`: `existing?, onImport(proxies)`. Bulk paste with a preview.
+- `ProxyTable`: `proxies, checking?: Set<id>, onCheck?(ids), onRemove?(ids)`. Passwords are never drawn.
+- `ProxyCheck`: `total, results, running, onStart, onStop, onRemoveDead?(ids)`.
+- `RotationSettings`: `value: Rotation, onChange`; start from `defaultRotation`.
+- `ProxyPool`: `name, alive, total, description?, latencyMs?, trafficBytes?, requests?, countries?, checking?, onCheck?, onOpen?`.
+
+Reverse proxy:
+
+- `ProxyRoutes`: `routes: ProxyRoute[], upstreams?, onSave?(route), onToggle?(id, enabled), onDelete?(id)`. A new route has `id: ""`.
+- `RouteForm`: `route?, routes?, upstreams?, onSave, onCancel?`; `routeProblems(route, others)` is the same check for your server side.
+- `UpstreamEditor`: `value: Upstream, onChange`; `trafficShare(backends)`.
+- `CertificateList`: `certificates: Certificate[], onRenew?(id), onAutoRenew?(id, on)`.
+- `RateLimitEditor`: `value: RateLimit[], onChange`.
+- `NumberInput`: `value` (NaN while empty), `onChange(number), min?, max?`.
+
+Firewall (presentational: your server enforces the rules):
+
+- `firewall.ts`: `judge(packet, { rules, defaults, sets?, bans? })`, `shadowedRules(rules, sets?)`, `ruleProblems(rule, sets?)`, `parseAddress`, `parsePorts`. IPv4 and IPv6, subnets, `@set` names.
+- `FirewallRules`: `rules, sets?, onChange(rules)`. Order matters: the first match decides.
+- `FirewallRuleForm`: `rule?, sets?, onSave, onCancel?`.
+- `FirewallPolicy`: `value: FirewallDefaults, onChange, you?: { address, port }, rules?, sets?, bans?`. With `you` it warns of a lock-out.
+- `PacketTest`: `rules, defaults, sets?, bans?, initial?`.
+- `AddressSets`: `value: AddressSet[], onChange, rules?`.
+- `BanList`: `bans: FirewallBan[], onBan?(address, minutes | null, reason), onUnban?(id)`.
+- `ApplyChanges`: `changes, onApply, onConfirm, onRevert, onDiscard?, seconds = 60`. The server must restore the old rules by itself when `onConfirm` does not arrive.
+
 ```tsx
 // file: form.tsx
 import { useState } from "react";
